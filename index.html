@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seamless Loading Builder</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage {
+      height: 280px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s ease;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .stage.dark {
+      background: #0f172a;
+      border-color: #1e293b;
+      color: #f8fafc;
+    }
+
+    .loader-canvas {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      will-change: transform, width, height, border-radius, background-color;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text);
+    }
+
+    .stage.dark .status-badge {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: #f1f5f9;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #2563eb;
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    button.sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .control-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .control-row label span {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 2px;
+      background: #fff;
+    }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .seq-item {
+      display: grid;
+      grid-template-columns: 24px 1fr 74px auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    .seq-item.active {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .seq-index {
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .seq-item select,
+    .seq-item input[type="number"] {
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .code-panel {
+      grid-column: 1 / -1;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Seamless Loading Builder</h1>
+        <p>動きの組み合わせ・長さ・遷移時間を調整し、そのまま貼り付けられるHTMLコードを生成できます。</p>
+      </div>
+      <div class="btn-group">
+        <button id="themeToggle">ダーク背景に切替</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div class="card stage" id="stage">
+        <div class="status-badge" id="statusBadge">1. ダンスウェーブ</div>
+        <div class="loader-canvas" id="loaderCanvas"></div>
+      </div>
+
+      <div class="card stage-controls">
+        <div class="btn-group">
+          <button id="playPauseBtn" class="primary">一時停止</button>
+          <button id="nextBtn">次のパターンへ</button>
+        </div>
+        <div id="progressText" style="font-size:12px;color:var(--muted);">ループ再生中</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>シーケンス設定（上から順番にループ）</span>
+          <button id="addStepBtn" class="sm primary">＋ ステップ追加</button>
+        </div>
+        <div class="seq-list" id="seqList"></div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div class="section-title">スタイル・モーション調整</div>
+      <div class="control-grid">
+        <div class="inline-row">
+          <span style="font-size:13px;color:var(--muted);">ドットの色</span>
+          <input type="color" id="colorInput" value="#3b82f6" />
+        </div>
+
+        <div class="control-row">
+          <label>サイズ <span id="sizeVal">14px</span></label>
+          <input type="range" id="sizeInput" min="8" max="26" step="1" value="14" />
+        </div>
+
+        <div class="control-row">
+          <label>アニメーション速度 <span id="speedVal">1.0x</span></label>
+          <input type="range" id="speedInput" min="0.4" max="2.5" step="0.1" value="1.0" />
+        </div>
+
+        <div class="control-row">
+          <label>切り替えブレンド時間 <span id="blendVal">0.8s</span></label>
+          <input type="range" id="blendInput" min="0.1" max="2.0" step="0.1" value="0.8" />
+        </div>
+      </div>
+    </aside>
+
+    <section class="card code-panel">
+      <div class="section-title">
+        <span>生成コード（そのまま貼り付けて使えるスタンドアロンHTML）</span>
+        <button id="copyCodeBtn" class="primary sm">コードをコピー</button>
+      </div>
+      <pre id="codeOutput"></pre>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">コピーしました</div>
+
+  <script>
+    const PATTERNS = {
+      wave: "ダンスウェーブ",
+      ring: "回転リング",
+      bars: "イコライザーバー",
+      burst: "集合＆拡散"
+    };
+
+    const DOT_COUNT = 5;
+
+    const state = {
+      color: "#3b82f6",
+      size: 14,
+      speed: 1.0,
+      blendDuration: 0.8,
+      dark: false,
+      playing: true,
+      sequence: [
+        { type: "wave", duration: 3.0 },
+        { type: "ring", duration: 3.0 },
+        { type: "bars", duration: 3.0 },
+        { type: "burst", duration: 3.0 }
+      ]
+    };
+
+    const canvas = document.getElementById("loaderCanvas");
+    const statusBadge = document.getElementById("statusBadge");
+    const stage = document.getElementById("stage");
+    const seqList = document.getElementById("seqList");
+    const codeOutput = document.getElementById("codeOutput");
+    const toast = document.getElementById("toast");
+
+    const dots = [];
+    for (let i = 0; i < DOT_COUNT; i++) {
+      const el = document.createElement("div");
+      el.className = "dot";
+      canvas.appendChild(el);
+      dots.push(el);
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function getDotTarget(pattern, i, phase, baseSize) {
+      const mid = (DOT_COUNT - 1) / 2;
+      const offset = i - mid;
+      const gap = baseSize * 1.9;
+
+      if (pattern === "wave") {
+        const y = Math.sin(phase * 4.2 + i * 0.7) * (baseSize * 1.4);
+        const squash = 1 + Math.cos(phase * 4.2 + i * 0.7) * 0.15;
+        return { x: offset * gap, y, w: baseSize / Math.sqrt(squash), h: baseSize * Math.sqrt(squash), r: 999 };
+      }
+      if (pattern === "ring") {
+        const radius = baseSize * 2.3;
+        const angle = phase * 2.8 + (i / DOT_COUNT) * Math.PI * 2;
+        return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, w: baseSize, h: baseSize, r: 999 };
+      }
+      if (pattern === "bars") {
+        const h = baseSize * (1.2 + Math.abs(Math.sin(phase * 3.8 + i * 0.65)) * 2.2);
+        return { x: offset * (baseSize * 1.45), y: 0, w: baseSize * 0.75, h, r: baseSize * 0.4 };
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(phase * 3.0);
+      const radius = baseSize * (0.4 + pulse * 2.4);
+      const angle = phase * 1.6 + (i / DOT_COUNT) * Math.PI * 2;
+      return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, w: baseSize * (0.85 + pulse * 0.35), h: baseSize * (0.85 + pulse * 0.35), r: 999 };
+    }
+
+    let currentIndex = 0;
+    let stepElapsed = 0;
+    let phase = 0;
+    let lastTime = performance.now();
+
+    function advanceStep() {
+      if (state.sequence.length === 0) return;
+      currentIndex = (currentIndex + 1) % state.sequence.length;
+      stepElapsed = 0;
+      renderSeqActive();
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (state.playing && state.sequence.length > 0) {
+        phase += dt * state.speed;
+        stepElapsed += dt;
+
+        const cur = state.sequence[currentIndex];
+        if (stepElapsed >= cur.duration) {
+          advanceStep();
+        }
+      }
+
+      if (state.sequence.length > 0) {
+        const cur = state.sequence[currentIndex];
+        const next = state.sequence[(currentIndex + 1) % state.sequence.length];
+        const blendDur = Math.min(state.blendDuration, cur.duration * 0.9);
+        const blendStart = Math.max(0, cur.duration - blendDur);
+
+        let blend = 0;
+        if (stepElapsed > blendStart && state.sequence.length > 1) {
+          blend = easeInOutCubic((stepElapsed - blendStart) / Math.max(0.01, blendDur));
+        }
+
+        statusBadge.textContent = `${currentIndex + 1}. ${PATTERNS[cur.type]}`;
+
+        for (let i = 0; i < DOT_COUNT; i++) {
+          const a = getDotTarget(cur.type, i, phase, state.size);
+          const b = getDotTarget(next.type, i, phase, state.size);
+          const x = lerp(a.x, b.x, blend);
+          const y = lerp(a.y, b.y, blend);
+          const w = lerp(a.w, b.w, blend);
+          const h = lerp(a.h, b.h, blend);
+          const r = lerp(a.r, b.r, blend);
+
+          const dot = dots[i];
+          dot.style.width = `${w}px`;
+          dot.style.height = `${h}px`;
+          dot.style.borderRadius = `${r}px`;
+          dot.style.backgroundColor = state.color;
+          dot.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function renderSeqActive() {
+      Array.from(seqList.children).forEach((el, idx) => {
+        el.classList.toggle("active", idx === currentIndex);
+      });
+    }
+
+    function renderSequenceUI() {
+      seqList.innerHTML = "";
+      state.sequence.forEach((step, idx) => {
+        const row = document.createElement("div");
+        row.className = "seq-item" + (idx === currentIndex ? " active" : "");
+
+        const num = document.createElement("div");
+        num.className = "seq-index";
+        num.textContent = idx + 1;
+
+        const sel = document.createElement("select");
+        Object.entries(PATTERNS).forEach(([key, label]) => {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = label;
+          if (key === step.type) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", (e) => {
+          state.sequence[idx].type = e.target.value;
+          updateCode();
+        });
+
+        const dur = document.createElement("input");
+        dur.type = "number";
+        dur.min = "0.8";
+        dur.max = "15";
+        dur.step = "0.2";
+        dur.value = step.duration;
+        dur.addEventListener("change", (e) => {
+          const v = Math.max(0.8, parseFloat(e.target.value) || 3);
+          state.sequence[idx].duration = v;
+          e.target.value = v;
+          updateCode();
+        });
+
+        const del = document.createElement("button");
+        del.className = "sm danger";
+        del.textContent = "削除";
+        del.disabled = state.sequence.length <= 1;
+        del.addEventListener("click", () => {
+          state.sequence.splice(idx, 1);
+          if (currentIndex >= state.sequence.length) currentIndex = 0;
+          stepElapsed = 0;
+          renderSequenceUI();
+          updateCode();
+        });
+
+        row.append(num, sel, dur, del);
+        seqList.appendChild(row);
+      });
+    }
+
+    function generateStandaloneCode() {
+      const configJson = JSON.stringify(
+        {
+          color: state.color,
+          size: state.size,
+          speed: state.speed,
+          blendDuration: state.blendDuration,
+          sequence: state.sequence
+        },
+        null,
+        2
+      );
+
+      return `<div id="seamless-loader" style="position:relative;width:140px;height:140px;"></div>
+<script>
+(function() {
+  const config = ${configJson};
+  const DOT_COUNT = 5;
+  const root = document.getElementById("seamless-loader");
+  const dots = Array.from({ length: DOT_COUNT }, () => {
+    const el = document.createElement("div");
+    el.style.cssText = "position:absolute;left:50%;top:50%;background:" + config.color + ";will-change:transform,width,height,border-radius;";
+    root.appendChild(el);
+    return el;
+  });
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function target(pattern, i, phase, s) {
+    const offset = i - (DOT_COUNT - 1) / 2;
+    if (pattern === "wave") {
+      const y = Math.sin(phase * 4.2 + i * 0.7) * (s * 1.4);
+      const q = 1 + Math.cos(phase * 4.2 + i * 0.7) * 0.15;
+      return { x: offset * s * 1.9, y, w: s / Math.sqrt(q), h: s * Math.sqrt(q), r: 999 };
+    }
+    if (pattern === "ring") {
+      const a = phase * 2.8 + (i / DOT_COUNT) * Math.PI * 2;
+      return { x: Math.cos(a) * s * 2.3, y: Math.sin(a) * s * 2.3, w: s, h: s, r: 999 };
+    }
+    if (pattern === "bars") {
+      const h = s * (1.2 + Math.abs(Math.sin(phase * 3.8 + i * 0.65)) * 2.2);
+      return { x: offset * s * 1.45, y: 0, w: s * 0.75, h, r: s * 0.4 };
+    }
+    const p = 0.5 + 0.5 * Math.sin(phase * 3.0);
+    const a = phase * 1.6 + (i / DOT_COUNT) * Math.PI * 2;
+    const rad = s * (0.4 + p * 2.4);
+    const d = s * (0.85 + p * 0.35);
+    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, w: d, h: d, r: 999 };
+  }
+
+  let idx = 0, elapsed = 0, phase = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    phase += dt * config.speed;
+    elapsed += dt;
+    const cur = config.sequence[idx];
+    if (elapsed >= cur.duration) {
+      idx = (idx + 1) % config.sequence.length;
+      elapsed = 0;
+    }
+    const next = config.sequence[(idx + 1) % config.sequence.length];
+    const bd = Math.min(config.blendDuration, cur.duration * 0.9);
+    const bs = Math.max(0, cur.duration - bd);
+    const b = elapsed > bs && config.sequence.length > 1 ? ease((elapsed - bs) / Math.max(0.01, bd)) : 0;
+
+    dots.forEach((dot, i) => {
+      const A = target(cur.type, i, phase, config.size);
+      const B = target(next.type, i, phase, config.size);
+      dot.style.width = lerp(A.w, B.w, b) + "px";
+      dot.style.height = lerp(A.h, B.h, b) + "px";
+      dot.style.borderRadius = lerp(A.r, B.r, b) + "px";
+      dot.style.transform = "translate(calc(-50% + " + lerp(A.x, B.x, b) + "px), calc(-50% + " + lerp(A.y, B.y, b) + "px))";
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+<\/script>`;
+    }
+
+    function updateCode() {
+      codeOutput.textContent = generateStandaloneCode();
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    document.getElementById("colorInput").addEventListener("input", (e) => {
+      state.color = e.target.value;
+      updateCode();
+    });
+    document.getElementById("sizeInput").addEventListener("input", (e) => {
+      state.size = Number(e.target.value);
+      document.getElementById("sizeVal").textContent = `${state.size}px`;
+      updateCode();
+    });
+    document.getElementById("speedInput").addEventListener("input", (e) => {
+      state.speed = Number(e.target.value);
+      document.getElementById("speedVal").textContent = `${state.speed.toFixed(1)}x`;
+      updateCode();
+    });
+    document.getElementById("blendInput").addEventListener("input", (e) => {
+      state.blendDuration = Number(e.target.value);
+      document.getElementById("blendVal").textContent = `${state.blendDuration.toFixed(1)}s`;
+      updateCode();
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      state.dark = !state.dark;
+      stage.classList.toggle("dark", state.dark);
+      e.target.textContent = state.dark ? "ライト背景に切替" : "ダーク背景に切替";
+    });
+
+    document.getElementById("playPauseBtn").addEventListener("click", (e) => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? "一時停止" : "再生";
+      document.getElementById("progressText").textContent = state.playing ? "ループ再生中" : "一時停止中";
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", advanceStep);
+
+    document.getElementById("addStepBtn").addEventListener("click", () => {
+      state.sequence.push({ type: "wave", duration: 3.0 });
+      renderSequenceUI();
+      updateCode();
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(codeOutput.textContent);
+        showToast("コードをコピーしました");
+      } catch {
+        showToast("コピーに失敗しました");
+      }
+    });
+
+    renderSequenceUI();
+    updateCode();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
