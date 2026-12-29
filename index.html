@@ -320,7 +320,7 @@
     <!-- ライブラリ操作バー -->
     <section class="panel px-5 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center gap-3 flex-wrap text-sm">
-        <span>選択中: <strong id="selectedCount">12</strong> / <strong id="totalCount">12</strong></span>
+        <span>選択中: <strong id="selectedCount">17</strong> / <strong id="totalCount">17</strong></span>
         <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none px-2.5 py-1 rounded-lg border bg-slate-50" style="border-color: var(--border);">
           <input id="onlySelectedFilter" type="checkbox" class="w-3.5 h-3.5 accent-blue-600 rounded" />
           <span>選択中のみ表示</span>
@@ -528,7 +528,8 @@
       const PRESET_COLORS = [
         "#3b82f6", "#06b6d4", "#10b981", "#f59e0b",
         "#6366f1", "#ec4899", "#8b5cf6", "#ef4444",
-        "#14b8a6", "#f97316", "#a855f7", "#0ea5e9"
+        "#14b8a6", "#f97316", "#a855f7", "#0ea5e9",
+        "#e11d48", "#7c3aed", "#0891b2", "#ea580c", "#4f46e5"
       ];
 
       const BUILTIN_PATTERNS = [
@@ -543,7 +544,12 @@
         { key: "morph", name: "シェイプモーフィング", origin: "builtin", desc: "円形・角丸・正方形の間を滑らかに変形しながら整列・回転。", selected: true, color: PRESET_COLORS[8], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "trail", name: "追従トレイル・列行進", origin: "builtin", desc: "先頭の軌道に後続ドットが時間差で追従するリボンのような行進。", selected: true, color: PRESET_COLORS[9], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "accordion", name: "アコーディオン伸縮", origin: "builtin", desc: "水平間隔が呼吸するように開閉し、中心へ寄ったり広がったりする。", selected: true, color: PRESET_COLORS[10], colorMode: "solid", speed: null, size: null, dotCount: 5 },
-        { key: "ripple", name: "中心からの波紋・拡縮", origin: "builtin", desc: "中心と周囲のドットが波紋状に拡大・縮小し、静謐な余韻を残す。", selected: true, color: PRESET_COLORS[11], colorMode: "solid", speed: null, size: null, dotCount: 5 }
+        { key: "ripple", name: "中心からの波紋・拡縮", origin: "builtin", desc: "中心と周囲のドットが波紋状に拡大・縮小し、静謐な余韻を残す。", selected: true, color: PRESET_COLORS[11], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "pulse", name: "パルスサークル", origin: "builtin", desc: "円形に並んだドットが呼吸するように一斉に脈動する。", selected: true, color: PRESET_COLORS[12], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "spin-arc", name: "スピンアーク", origin: "builtin", desc: "円弧に沿ってドットが回転し、先頭から尾へ流れる。", selected: true, color: PRESET_COLORS[13], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "comet", name: "コメット・流星", origin: "builtin", desc: "先頭が明るく大きく、尾を引くようにドットが追いかける。", selected: true, color: PRESET_COLORS[14], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "elastic", name: "エラスティック", origin: "builtin", desc: "ドット列がゴムのように伸び縮みし、反動をつけて戻る。", selected: true, color: PRESET_COLORS[15], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "infinity", name: "インフィニティ・無限軌道", origin: "builtin", desc: "8の字を描く軌道をドットが時間差で巡る。", selected: true, color: PRESET_COLORS[16], colorMode: "solid", speed: null, size: null, dotCount: 5 }
       ];
 
       // 非ブロッキングエラーバナー
@@ -977,6 +983,42 @@
           case "accordion": {
             const open = 0.45 + 0.75 * (0.5 + 0.5 * Math.sin(phase * 2.6));
             return { x: offset * baseSize * 1.85 * open, y: Math.sin(phase * 2.6 + i * 0.5) * baseSize * 0.35, w: baseSize * (0.75 + open * 0.3), h: baseSize * (1.25 - open * 0.25), r: baseSize * 0.4, opacity: 1 };
+          }
+          case "pulse": {
+            const a = (i / count) * Math.PI * 2 - Math.PI / 2;
+            const pulse = 0.5 + 0.5 * Math.sin(phase * 3.0);
+            const radius = baseSize * 2.15;
+            const d = baseSize * (0.62 + pulse * 0.72);
+            return { x: Math.cos(a) * radius, y: Math.sin(a) * radius, w: d, h: d, r: 999, opacity: 0.62 + pulse * 0.38 };
+          }
+          case "spin-arc": {
+            const progress = (i / Math.max(1, count - 1));
+            const a = phase * 2.7 - progress * Math.PI * 1.55 - Math.PI * 0.78;
+            const radius = baseSize * 2.45;
+            const d = baseSize * (0.58 + (1 - progress) * 0.48);
+            return { x: Math.cos(a) * radius, y: Math.sin(a) * radius, w: d, h: d, r: 999, opacity: 0.35 + (1 - progress) * 0.65 };
+          }
+          case "comet": {
+            const t = phase * 2.35 - i * 0.27;
+            const d = baseSize * (1.0 - i * 0.095);
+            return { x: Math.cos(t) * baseSize * 2.65, y: Math.sin(t) * baseSize * 2.05, w: d, h: d, r: 999, opacity: 1 - i * 0.14 };
+          }
+          case "elastic": {
+            const wave = Math.sin(phase * 2.8);
+            const stretch = 1 + 0.34 * wave;
+            const x = offset * baseSize * 1.72 * stretch;
+            const y = Math.sin(phase * 2.8 - i * 0.42) * baseSize * 0.48 * (1 - Math.abs(wave) * 0.25);
+            const d = baseSize * (1 - 0.13 * Math.abs(wave));
+            return { x, y, w: d * (1 + 0.16 * wave), h: d * (1 - 0.12 * wave), r: 999, opacity: 1 };
+          }
+          case "infinity": {
+            const t = phase * 2.0 + i * (Math.PI * 2 / count);
+            const denom = 1 + Math.cos(t) * Math.cos(t);
+            const x = baseSize * 3.05 * Math.sin(t) / denom;
+            const y = baseSize * 2.05 * Math.sin(t) * Math.cos(t) / denom;
+            const depth = 0.5 + 0.5 * Math.cos(t);
+            const d = baseSize * (0.68 + depth * 0.42);
+            return { x, y, w: d, h: d, r: 999, opacity: 0.55 + depth * 0.45 };
           }
           case "ripple":
           default: {
@@ -1697,23 +1739,87 @@
       const t = phase * freq * 0.7 + i * spread;
       return { x: Math.sin(t) * s * amp, y: Math.sin(t * 2 + rot) * s * (amp * 0.52), w: s, h: s, r: s * 0.5, opacity: 0.75 + 0.25 * Math.cos(t) };
     }
-    if (step.key === "ring") {
-      const a = phase * 2.6 + (i / count) * Math.PI * 2;
-      return { x: Math.cos(a) * s * 2.35, y: Math.sin(a) * s * 2.35, w: s, h: s, r: s * 0.5, opacity: 1 };
+    switch (step.key) {
+      case "wave": {
+        const y = Math.sin(phase * 4.2 + i * 0.7) * (s * 1.45);
+        const q = 1 + Math.cos(phase * 4.2 + i * 0.7) * 0.16;
+        return { x: offset * s * 1.85, y, w: s / Math.sqrt(q), h: s * Math.sqrt(q), r: s * 0.5, opacity: 1 };
+      }
+      case "ring": {
+        const a = phase * 2.6 + (i / count) * Math.PI * 2;
+        return { x: Math.cos(a) * s * 2.35, y: Math.sin(a) * s * 2.35, w: s, h: s, r: s * 0.5, opacity: 1 };
+      }
+      case "bars": {
+        const h = s * (1.1 + Math.abs(Math.sin(phase * 3.8 + i * 0.65)) * 2.3);
+        return { x: offset * s * 1.45, y: 0, w: s * 0.76, h, r: s * 0.38, opacity: 1 };
+      }
+      case "burst": {
+        const p = 0.5 + 0.5 * Math.sin(phase * 2.9), rad = s * (0.35 + p * 2.45);
+        const a = phase * 1.6 + (i / count) * Math.PI * 2, d = s * (0.82 + p * 0.38);
+        return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, w: d, h: d, r: d * 0.5, opacity: 1 };
+      }
+      case "pendulum": {
+        const d = s * 1.02, L = s * 4.4, c = (phase * 1.45) % 2;
+        let angle = 0;
+        if (c < 1 && i === 0) angle = -0.58 * Math.sin(c * Math.PI);
+        if (c >= 1 && i === count - 1) angle = 0.58 * Math.sin((c - 1) * Math.PI);
+        return { x: offset * d + Math.sin(angle) * L, y: -L * 0.62 + Math.cos(angle) * L, w: d, h: d, r: d * 0.5, opacity: 1 };
+      }
+      case "orbit": {
+        const a = phase * 2.2 + (i / count) * Math.PI * 2, rx = s * 3.1, ry = s * 1.25, tilt = -0.32;
+        const ox = Math.cos(a) * rx, oy = Math.sin(a) * ry, depth = 0.5 + 0.5 * Math.sin(a), d = s * (0.68 + depth * 0.52);
+        return { x: ox * Math.cos(tilt) - oy * Math.sin(tilt), y: ox * Math.sin(tilt) + oy * Math.cos(tilt), w: d, h: d, r: d * 0.5, opacity: 0.45 + depth * 0.55 };
+      }
+      case "dna": {
+        const strand = i % 2 === 0 ? 1 : -1, t = phase * 3.2 + i * 0.65;
+        const y = Math.sin(t) * s * 1.85 * strand, depth = 0.5 + 0.5 * Math.cos(t), d = s * (0.72 + depth * 0.42);
+        return { x: offset * s * 1.75, y, w: d, h: d, r: d * 0.5, opacity: 0.5 + depth * 0.5 };
+      }
+      case "bounce": {
+        const t = (phase * 1.85 + i * 0.16) % 1, arc = Math.abs(Math.sin(t * Math.PI));
+        const squash = arc < 0.12 ? 1.32 - arc * 2.2 : 0.92 + arc * 0.1;
+        return { x: offset * s * 1.75, y: (0.5 - arc) * s * 3.1, w: s * squash, h: s / squash, r: s * 0.5, opacity: 1 };
+      }
+      case "morph": {
+        const m = 0.5 + 0.5 * Math.sin(phase * 2.1), r = s * (0.12 + m * 0.48), rot = phase * 0.9, bx = offset * s * 1.7;
+        return { x: bx * Math.cos(rot), y: bx * Math.sin(rot) * 0.35, w: s * 1.15, h: s * 1.15, r, opacity: 1 };
+      }
+      case "trail": {
+        const t = phase * 2.4 - i * 0.24, d = s * (1 - i * 0.1);
+        return { x: Math.sin(t) * s * 2.7, y: Math.sin(t * 2) * s * 1.25, w: d, h: d, r: d * 0.5, opacity: 1 - i * 0.13 };
+      }
+      case "accordion": {
+        const open = 0.45 + 0.75 * (0.5 + 0.5 * Math.sin(phase * 2.6));
+        return { x: offset * s * 1.85 * open, y: Math.sin(phase * 2.6 + i * 0.5) * s * 0.35, w: s * (0.75 + open * 0.3), h: s * (1.25 - open * 0.25), r: s * 0.4, opacity: 1 };
+      }
+      case "pulse": {
+        const a = (i / count) * Math.PI * 2 - Math.PI / 2, pulse = 0.5 + 0.5 * Math.sin(phase * 3.0), radius = s * 2.15, d = s * (0.62 + pulse * 0.72);
+        return { x: Math.cos(a) * radius, y: Math.sin(a) * radius, w: d, h: d, r: d * 0.5, opacity: 0.62 + pulse * 0.38 };
+      }
+      case "spin-arc": {
+        const progress = i / Math.max(1, count - 1), a = phase * 2.7 - progress * Math.PI * 1.55 - Math.PI * 0.78, radius = s * 2.45, d = s * (0.58 + (1 - progress) * 0.48);
+        return { x: Math.cos(a) * radius, y: Math.sin(a) * radius, w: d, h: d, r: d * 0.5, opacity: 0.35 + (1 - progress) * 0.65 };
+      }
+      case "comet": {
+        const t = phase * 2.35 - i * 0.27, d = s * (1 - i * 0.095);
+        return { x: Math.cos(t) * s * 2.65, y: Math.sin(t) * s * 2.05, w: d, h: d, r: d * 0.5, opacity: 1 - i * 0.14 };
+      }
+      case "elastic": {
+        const wave = Math.sin(phase * 2.8), stretch = 1 + 0.34 * wave, d = s * (1 - 0.13 * Math.abs(wave));
+        return { x: offset * s * 1.72 * stretch, y: Math.sin(phase * 2.8 - i * 0.42) * s * 0.48 * (1 - Math.abs(wave) * 0.25), w: d * (1 + 0.16 * wave), h: d * (1 - 0.12 * wave), r: d * 0.5, opacity: 1 };
+      }
+      case "infinity": {
+        const t = phase * 2.0 + i * (Math.PI * 2 / count), denom = 1 + Math.cos(t) * Math.cos(t);
+        const x = s * 3.05 * Math.sin(t) / denom, y = s * 2.05 * Math.sin(t) * Math.cos(t) / denom;
+        const depth = 0.5 + 0.5 * Math.cos(t), d = s * (0.68 + depth * 0.42);
+        return { x, y, w: d, h: d, r: d * 0.5, opacity: 0.55 + depth * 0.45 };
+      }
+      case "ripple":
+      default: {
+        const dist = Math.abs(offset), pulse = 0.5 + 0.5 * Math.sin(phase * 3.4 - dist * 1.05), d = s * (0.55 + pulse * 0.85);
+        return { x: offset * s * 1.75, y: 0, w: d, h: d, r: d * 0.5, opacity: 0.5 + pulse * 0.5 };
+      }
     }
-    if (step.key === "bars") {
-      const h = s * (1.1 + Math.abs(Math.sin(phase * 3.8 + i * 0.65)) * 2.3);
-      return { x: offset * s * 1.45, y: 0, w: s * 0.76, h, r: s * 0.38, opacity: 1 };
-    }
-    if (step.key === "pendulum") {
-      const d = s * 1.02, L = s * 4.4, maxAngle = 0.58, c = (phase * 1.45) % 2;
-      let angle = 0;
-      if (c < 1 && i === 0) angle = -maxAngle * Math.sin(c * Math.PI);
-      if (c >= 1 && i === count - 1) angle = maxAngle * Math.sin((c - 1) * Math.PI);
-      return { x: offset * d + Math.sin(angle) * L, y: -L * 0.62 + Math.cos(angle) * L, w: d, h: d, r: d * 0.5, opacity: 1 };
-    }
-    const y = Math.sin(phase * 4.2 + i * 0.7) * (s * 1.45);
-    return { x: offset * s * 1.85, y, w: s, h: s, r: s * 0.5, opacity: 1 };
   }
   const stepPhases = cfg.sequence.map((_, k) => k * 0.85);
   let idx = 0, elapsed = 0, colorPhase = 0, last = performance.now();
@@ -1724,8 +1830,9 @@
     const cur = cfg.sequence[idx];
     const nextIdx = (idx + 1) % cfg.sequence.length;
     const next = cfg.sequence[nextIdx];
-    stepPhases[idx] += dt * (cur.speed ?? cfg.defaults.speed);
-    stepPhases[nextIdx] += dt * (next.speed ?? cfg.defaults.speed);
+    cfg.sequence.forEach((step, k) => {
+      stepPhases[k] += dt * (step.speed ?? cfg.defaults.speed);
+    });
     elapsed += dt;
     const dur = Math.max(0.4, cur.duration || 3);
     if (elapsed >= dur) { idx = nextIdx; elapsed = 0; }
@@ -2064,20 +2171,13 @@
             if (demoIndex >= selected.length) demoIndex = 0;
             const nextIndex = (demoIndex + 1) % selected.length;
             const cur = selected[demoIndex];
-            const next = selected[nextIndex];
             const dur = Math.max(0.4, state.stepDuration);
             const bd = Math.min(state.blendDuration, dur * 0.65);
             const bs = Math.max(0, dur - bd);
 
-            let curPhase = getPatternPhase(cur.key, demoIndex);
-            let nextPhase = getPatternPhase(next.key, nextIndex);
-
+            // 位相(patternPhases)は上のカードプレビュー側で1回だけ進める。
+            // ここで再加算すると、選択中パターンだけ速度が二重になる。
             if (state.demoPlaying) {
-              curPhase += dt * getEffectiveSpeed(cur);
-              nextPhase += dt * getEffectiveSpeed(next);
-              patternPhases.set(cur.key, curPhase);
-              patternPhases.set(next.key, nextPhase);
-
               demoElapsed += dt;
               if (demoElapsed >= dur) {
                 demoIndex = nextIndex;
