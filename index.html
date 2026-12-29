@@ -145,7 +145,7 @@
 </head>
 <body class="min-h-screen">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- エラーバナー（非ブロッキング） -->
+    <!-- 非ブロッキングエラーバナー -->
     <div id="errorBanner" class="hidden rounded-xl border border-red-300 bg-red-50 text-red-900 px-4 py-3 text-sm flex items-center justify-between gap-3">
       <span id="errorMessage">描画中に問題が発生しました。</span>
       <button id="dismissErrorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-xs font-semibold">閉じる</button>
@@ -186,7 +186,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-base font-bold">選択中サイクル・デモ</h2>
-            <p class="text-xs" style="color: var(--muted);">採用チェックを入れたパターンのみを順番にループ再生し、遷移感を確かめます。</p>
+            <p class="text-xs" style="color: var(--muted);">「選択する」にチェックを入れたパターンのみを順番にループ再生し、OKLab遷移を確認できます。</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button id="demoThemeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">
@@ -224,11 +224,14 @@
         </div>
 
         <div id="demoStage" class="demo-stage">
-          <div id="demoBadge" class="absolute top-3 left-3 text-xs font-semibold px-3 py-1 rounded-full bg-slate-900/10 text-slate-800">
+          <div id="demoBadge" class="absolute top-3 left-3 z-10 text-xs font-semibold px-3 py-1 rounded-full bg-slate-900/10 text-slate-800">
             待機中
           </div>
-          <div id="demoBlendBadge" class="absolute top-3 right-3 text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-900/10 text-slate-700">
+          <div id="demoBlendBadge" class="absolute top-3 right-3 z-10 text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-900/10 text-slate-700">
             OKLab
+          </div>
+          <div id="demoEmptyMessage" class="hidden absolute inset-0 flex items-center justify-center text-xs px-4 text-center" style="color: var(--muted);">
+            選択中のパターンがありません。下のカードまたは「すべて選択」からパターンを選んでください。
           </div>
           <div id="demoDotsWrap" class="relative w-full h-full"></div>
         </div>
@@ -272,15 +275,15 @@
       <div class="panel p-5 lg:col-span-5 flex flex-col gap-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold">サイクル順序（選択中のみ）</h2>
-            <p class="text-xs" style="color: var(--muted);">上下ボタンでデモ＆出力の並び順を変更できます。</p>
+            <h2 class="text-base font-bold">サイクル順（選択中のみ）</h2>
+            <p class="text-xs" style="color: var(--muted);">上下で並び替え、または「選択解除」から外せます。</p>
           </div>
           <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">
             <span id="cycleCountBadge">0</span>件
           </span>
         </div>
 
-        <div id="cycleQueueList" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-1"></div>
+        <div id="cycleQueueList" class="space-y-1.5 max-h-[215px] overflow-y-auto pr-1"></div>
 
         <div class="pt-3 border-t space-y-3" style="border-color: var(--border);">
           <div class="text-xs font-bold" style="color: var(--muted);">全体基準値・一括配色</div>
@@ -317,12 +320,12 @@
     <!-- ライブラリ操作バー -->
     <section class="panel px-5 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center gap-3 flex-wrap text-sm">
-        <span>採用中: <strong id="selectedCount">12</strong> / <strong id="totalCount">12</strong></span>
+        <span>選択中: <strong id="selectedCount">12</strong> / <strong id="totalCount">12</strong></span>
         <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none px-2.5 py-1 rounded-lg border bg-slate-50" style="border-color: var(--border);">
           <input id="onlySelectedFilter" type="checkbox" class="w-3.5 h-3.5 accent-blue-600 rounded" />
           <span>選択中のみ表示</span>
         </label>
-        <button id="selectAllBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">すべて採用</button>
+        <button id="selectAllBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">すべて選択</button>
         <button id="clearAllBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">すべて解除</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -430,7 +433,7 @@
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input id="customSelectedInput" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
-              <span>作成後に採用</span>
+              <span>作成後に選択する</span>
             </label>
           </div>
         </div>
@@ -493,7 +496,7 @@
         <div class="flex items-center gap-3 flex-wrap text-xs">
           <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
             <input id="modalSelectCheckbox" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
-            <span>採用候補</span>
+            <span>選択する</span>
           </label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <span style="color: var(--muted);">色</span>
@@ -518,7 +521,7 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "loading_pattern_studio_v2";
+      const STORAGE_KEY = "loading_pattern_studio_v3";
       const DEFAULT_DOT_COUNT = 5;
       const DEMO_POOL_SIZE = 12;
 
@@ -533,12 +536,12 @@
         { key: "ring", name: "回転リング", origin: "builtin", desc: "等間隔の円周上を滑らかに周回するクラシックなリングローダー。", selected: true, color: PRESET_COLORS[1], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "bars", name: "イコライザーバー", origin: "builtin", desc: "角丸バーが音楽イコライザーのように位相をずらして伸縮。", selected: true, color: PRESET_COLORS[2], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "burst", name: "集合＆拡散", origin: "builtin", desc: "中心へ集まりながら回転し、再び外側へ弾けるダイナミックな動き。", selected: true, color: PRESET_COLORS[3], colorMode: "solid", speed: null, size: null, dotCount: 5 },
-        { key: "pendulum", name: "振り子・ニュートンのゆりかご", origin: "builtin", desc: "共通の支点から吊るされた5珠が密着し、円弧軌道で運動量を伝達。", selected: true, color: PRESET_COLORS[4], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "pendulum", name: "ニュートンのゆりかご", origin: "builtin", desc: "共通の支点から吊るされた5珠が密着し、円弧軌道で運動量を伝達。", selected: true, color: PRESET_COLORS[4], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "orbit", name: "惑星軌道・楕円周回", origin: "builtin", desc: "傾いた楕円軌道を描き、奥行きに合わせてサイズと透明度も変化。", selected: true, color: PRESET_COLORS[5], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "dna", name: "二重らせん・交差", origin: "builtin", desc: "位相が反転した上下の軌跡が交差し、螺旋状の奥行きを演出。", selected: true, color: PRESET_COLORS[6], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "bounce", name: "バウンド・弾性跳躍", origin: "builtin", desc: "着地時に潰れて反発する、弾性感のある連続ジャンプ。", selected: true, color: PRESET_COLORS[7], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "morph", name: "シェイプモーフィング", origin: "builtin", desc: "円形・角丸・正方形の間を滑らかに変形しながら整列・回転。", selected: true, color: PRESET_COLORS[8], colorMode: "solid", speed: null, size: null, dotCount: 5 },
-        { key: "ribbon", name: "リボン追従", origin: "builtin", desc: "先頭の軌道に後続ドットが時間差で追従するリボンのような行進。", selected: true, color: PRESET_COLORS[9], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+        { key: "trail", name: "追従トレイル・列行進", origin: "builtin", desc: "先頭の軌道に後続ドットが時間差で追従するリボンのような行進。", selected: true, color: PRESET_COLORS[9], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "accordion", name: "アコーディオン伸縮", origin: "builtin", desc: "水平間隔が呼吸するように開閉し、中心へ寄ったり広がったりする。", selected: true, color: PRESET_COLORS[10], colorMode: "solid", speed: null, size: null, dotCount: 5 },
         { key: "ripple", name: "中心からの波紋・拡縮", origin: "builtin", desc: "中心と周囲のドットが波紋状に拡大・縮小し、静謐な余韻を残す。", selected: true, color: PRESET_COLORS[11], colorMode: "solid", speed: null, size: null, dotCount: 5 }
       ];
@@ -548,21 +551,21 @@
       const errorMessage = document.getElementById("errorMessage");
       function reportError(msg) {
         if (!errorBanner || !errorMessage) return;
-        errorMessage.textContent = `エラー: ${msg}`;
+        errorMessage.textContent = "エラー: " + String(msg || "予期しない問題が発生しました。");
         errorBanner.classList.remove("hidden");
       }
       document.getElementById("dismissErrorBtn")?.addEventListener("click", () => {
         errorBanner?.classList.add("hidden");
       });
       window.addEventListener("error", (e) => {
-        reportError(e?.message || "予期しないスクリプトエラーが発生しました。");
+        reportError(e?.message || "スクリプトエラーが発生しました。");
       });
       window.addEventListener("unhandledrejection", (e) => {
         const reason = e?.reason;
-        reportError(reason?.message || String(reason || "非同期処理エラー"));
+        reportError(reason?.message || String(reason || "非同期エラー"));
       });
 
-      // 数学・色空間ユーティリティ（各関数は厳密に1回定義）
+      // 数学・色空間ユーティリティ
       function clamp(v, min, max) {
         const n = Number.isFinite(v) ? v : min;
         return Math.max(min, Math.min(max, n));
@@ -609,7 +612,7 @@
 
       function rgb01ToHex(r, g, b) {
         const toHex = (v) => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0");
-        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        return "#" + toHex(r) + toHex(g) + toHex(b);
       }
 
       function rgb01ToOklab(r, g, b) {
@@ -666,13 +669,13 @@
         return rgb01ToHex(r1 + m, g1 + m, b1 + m);
       }
 
-      function getRainbowHex(colorTime, cycleSeconds, dotIndex, patternIndex) {
+      function getRainbowHex(colorTime, cycleSeconds, dotIndex, patternIndex, seamless) {
         const cycle = Math.max(1.0, Number(cycleSeconds) || 6.0);
         const progress = colorTime / cycle;
         const baseHue = progress * 360 + dotIndex * 22 + patternIndex * 18;
         const hexA = hslToHex(baseHue, 0.85, 0.56);
         const hexB = hslToHex(baseHue + 36, 0.85, 0.56);
-        return state.seamlessColor ? mixColorOklab(hexA, hexB, progress % 1) : hexA;
+        return seamless ? mixColorOklab(hexA, hexB, progress % 1) : hexA;
       }
 
       const state = {
@@ -695,23 +698,63 @@
         switchColorOverride: null
       };
 
-      function getPatternColor(pattern, patternIdx, colorTime, dotIndex, nextPattern = null, blend = 0, nextIdx = 0) {
-        if (!pattern) return { cssColor: "#3b82f6", nextHex: "#3b82f6" };
-        const resolveHex = (p, idx) => {
-          if (p.colorMode === "rainbow") {
-            return getRainbowHex(colorTime, state.colorCycleSeconds, dotIndex, idx);
-          }
-          if (state.randomColorOnSwitch && state.switchColorOverride && idx === demoIndex) {
-            return normalizeHex(state.switchColorOverride);
-          }
-          return normalizeHex(p.color);
+      const cardRegistry = new Map();
+      let demoIndex = 0;
+      let demoElapsed = 0;
+      let colorPhase = 0;
+      let builderPhase = 0;
+      const patternPhases = new Map();
+
+      function sanitizePattern(raw, fallbackOrigin = "builtin") {
+        if (!raw || typeof raw !== "object" || typeof raw.key !== "string" || !raw.key.trim()) return null;
+        const key = raw.key.trim();
+        const isCustom = raw.origin === "custom" || Boolean(raw.formula);
+        return {
+          key,
+          name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : key,
+          origin: isCustom ? "custom" : fallbackOrigin,
+          desc: typeof raw.desc === "string" ? raw.desc : "",
+          formula: isCustom ? (raw.formula || "lissajous") : undefined,
+          params: isCustom ? {
+            amp: clamp(Number(raw.params?.amp ?? 2.4), 0.5, 4.5),
+            freq: clamp(Number(raw.params?.freq ?? 2.6), 0.5, 6.0),
+            spread: clamp(Number(raw.params?.spread ?? 0.65), 0.0, 2.0),
+            rot: clamp(Number(raw.params?.rot ?? 0.4), -3.14, 3.14)
+          } : undefined,
+          selected: typeof raw.selected === "boolean" ? raw.selected : true,
+          color: normalizeHex(raw.color || "#3b82f6"),
+          colorMode: raw.colorMode === "rainbow" ? "rainbow" : "solid",
+          speed: typeof raw.speed === "number" && Number.isFinite(raw.speed) ? clamp(raw.speed, 0.4, 2.5) : null,
+          size: typeof raw.size === "number" && Number.isFinite(raw.size) ? Math.round(clamp(raw.size, 8, 26)) : null,
+          dotCount: Math.round(clamp(Number(raw.dotCount) || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE))
         };
-        const hexA = resolveHex(pattern, patternIdx);
-        if (!nextPattern || blend <= 0 || !state.seamlessColor) {
-          return { cssColor: hexA, nextHex: normalizeHex(nextPattern ? nextPattern.color : pattern.color) };
+      }
+
+      function sanitizeStateCollections() {
+        const defaults = BUILTIN_PATTERNS.map((p) => ({ ...p }));
+        if (!Array.isArray(state.patterns) || state.patterns.length === 0) {
+          state.patterns = defaults;
         }
-        const hexB = resolveHex(nextPattern, nextIdx);
-        return { cssColor: mixColorOklab(hexA, hexB, blend), nextHex: hexB };
+        const map = new Map();
+        defaults.forEach((d) => map.set(d.key, d));
+        state.patterns.forEach((raw) => {
+          const clean = sanitizePattern(raw, map.has(raw?.key) ? "builtin" : "custom");
+          if (!clean) return;
+          if (map.has(clean.key)) {
+            map.set(clean.key, { ...map.get(clean.key), ...clean, origin: "builtin" });
+          } else {
+            map.set(clean.key, clean);
+          }
+        });
+        state.patterns = Array.from(map.values());
+        const validKeys = new Set(state.patterns.map((p) => p.key));
+        const order = Array.isArray(state.cycleOrder)
+          ? state.cycleOrder.filter((k) => typeof k === "string" && validKeys.has(k))
+          : [];
+        state.patterns.forEach((p) => {
+          if (!order.includes(p.key)) order.push(p.key);
+        });
+        state.cycleOrder = order;
       }
 
       function saveToStorage() {
@@ -734,46 +777,32 @@
       }
 
       function loadFromStorage() {
-        const defaults = BUILTIN_PATTERNS.map((p) => ({ ...p }));
+        state.patterns = BUILTIN_PATTERNS.map((p) => ({ ...p }));
+        state.cycleOrder = state.patterns.map((p) => p.key);
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
-            state.patterns = defaults;
-            state.cycleOrder = defaults.map((p) => p.key);
+            sanitizeStateCollections();
             return;
           }
           const parsed = JSON.parse(raw);
-          if (parsed.color) state.color = normalizeHex(parsed.color);
-          if (typeof parsed.size === "number") state.size = clamp(parsed.size, 8, 26);
-          if (typeof parsed.speed === "number") state.speed = clamp(parsed.speed, 0.4, 2.5);
-          if (typeof parsed.stepDuration === "number") state.stepDuration = clamp(parsed.stepDuration, 1.0, 8.0);
-          if (typeof parsed.blendDuration === "number") state.blendDuration = clamp(parsed.blendDuration, 0.1, 2.0);
-          if (typeof parsed.colorCycleSeconds === "number") state.colorCycleSeconds = clamp(parsed.colorCycleSeconds, 1.5, 15.0);
-          if (typeof parsed.seamlessColor === "boolean") state.seamlessColor = parsed.seamlessColor;
-          if (typeof parsed.randomColorOnSwitch === "boolean") state.randomColorOnSwitch = parsed.randomColorOnSwitch;
-
-          const savedPatterns = Array.isArray(parsed.patterns) ? parsed.patterns : [];
-          const map = new Map();
-          defaults.forEach((d) => map.set(d.key, d));
-          savedPatterns.forEach((sp) => {
-            if (!sp || !sp.key) return;
-            if (map.has(sp.key)) {
-              map.set(sp.key, { ...map.get(sp.key), ...sp, origin: "builtin" });
-            } else if (sp.origin === "custom" || sp.formula) {
-              map.set(sp.key, { ...sp, origin: "custom", dotCount: clamp(sp.dotCount || 5, 3, 8) });
-            }
-          });
-          state.patterns = Array.from(map.values());
-          const validKeys = new Set(state.patterns.map((p) => p.key));
-          const savedOrder = Array.isArray(parsed.cycleOrder) ? parsed.cycleOrder.filter((k) => validKeys.has(k)) : [];
-          state.patterns.forEach((p) => {
-            if (!savedOrder.includes(p.key)) savedOrder.push(p.key);
-          });
-          state.cycleOrder = savedOrder;
+          if (parsed && typeof parsed === "object") {
+            if (parsed.color) state.color = normalizeHex(parsed.color);
+            if (typeof parsed.size === "number") state.size = Math.round(clamp(parsed.size, 8, 26));
+            if (typeof parsed.speed === "number") state.speed = clamp(parsed.speed, 0.4, 2.5);
+            if (typeof parsed.stepDuration === "number") state.stepDuration = clamp(parsed.stepDuration, 1.0, 8.0);
+            if (typeof parsed.blendDuration === "number") state.blendDuration = clamp(parsed.blendDuration, 0.1, 2.0);
+            if (typeof parsed.colorCycleSeconds === "number") state.colorCycleSeconds = clamp(parsed.colorCycleSeconds, 1.5, 15.0);
+            if (typeof parsed.seamlessColor === "boolean") state.seamlessColor = parsed.seamlessColor;
+            if (typeof parsed.randomColorOnSwitch === "boolean") state.randomColorOnSwitch = parsed.randomColorOnSwitch;
+            if (Array.isArray(parsed.patterns)) state.patterns = parsed.patterns;
+            if (Array.isArray(parsed.cycleOrder)) state.cycleOrder = parsed.cycleOrder;
+          }
         } catch {
-          state.patterns = defaults;
-          state.cycleOrder = defaults.map((p) => p.key);
+          state.patterns = BUILTIN_PATTERNS.map((p) => ({ ...p }));
+          state.cycleOrder = state.patterns.map((p) => p.key);
         }
+        sanitizeStateCollections();
       }
 
       function getEffectiveSpeed(p) {
@@ -795,6 +824,25 @@
           if (p.selected && !ordered.some((o) => o.key === p.key)) ordered.push(p);
         });
         return ordered;
+      }
+
+      function getPatternColor(pattern, patternIdx, colorTime, dotIndex, nextPattern = null, blend = 0, nextIdx = 0) {
+        if (!pattern) return { cssColor: "#3b82f6", nextHex: "#3b82f6" };
+        const resolveHex = (p, idx) => {
+          if (p.colorMode === "rainbow") {
+            return getRainbowHex(colorTime, state.colorCycleSeconds, dotIndex, idx, state.seamlessColor);
+          }
+          if (state.randomColorOnSwitch && state.switchColorOverride && idx === demoIndex) {
+            return normalizeHex(state.switchColorOverride);
+          }
+          return normalizeHex(p.color);
+        };
+        const hexA = resolveHex(pattern, patternIdx);
+        if (!nextPattern || blend <= 0 || !state.seamlessColor) {
+          return { cssColor: hexA, nextHex: normalizeHex(nextPattern ? nextPattern.color : pattern.color) };
+        }
+        const hexB = resolveHex(nextPattern, nextIdx);
+        return { cssColor: mixColorOklab(hexA, hexB, blend), nextHex: hexB };
       }
 
       function getCustomTarget(formula, params, i, count, phase, baseSize) {
@@ -921,7 +969,7 @@
             const baseX = offset * baseSize * 1.7;
             return { x: baseX * Math.cos(rot), y: baseX * Math.sin(rot) * 0.35, w: baseSize * 1.15, h: baseSize * 1.15, r, opacity: 1 };
           }
-          case "ribbon": {
+          case "trail": {
             const t = phase * 2.4 - i * 0.24;
             const scale = 1 - i * 0.1;
             return { x: Math.sin(t) * baseSize * 2.7, y: Math.sin(t * 2) * baseSize * 1.25, w: baseSize * scale, h: baseSize * scale, r: 999, opacity: 1 - i * 0.13 };
@@ -948,12 +996,12 @@
         const r = clamp(target.r, 0, maxR);
         const x = Number.isFinite(target.x) ? target.x : 0;
         const y = Number.isFinite(target.y) ? target.y : 0;
-        el.style.width = `${w}px`;
-        el.style.height = `${h}px`;
-        el.style.borderRadius = `${r}px`;
+        el.style.width = w + "px";
+        el.style.height = h + "px";
+        el.style.borderRadius = r + "px";
         el.style.backgroundColor = cssColor;
         el.style.opacity = String(clamp(target.opacity ?? 1, 0, 1));
-        el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+        el.style.transform = "translate(calc(-50% + " + x + "px), calc(-50% + " + y + "px))";
       }
 
       const patternGrid = document.getElementById("patternGrid");
@@ -964,7 +1012,7 @@
 
       function showToast(msg) {
         if (!toast) return;
-        toast.textContent = msg;
+        toast.textContent = String(msg || "");
         toast.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
@@ -989,13 +1037,6 @@
         document.body.removeChild(ta);
       }
 
-      const cardRegistry = new Map();
-      let demoIndex = 0;
-      let demoElapsed = 0;
-      let colorPhase = 0;
-      let builderPhase = 0;
-      const patternPhases = new Map();
-
       function getPatternPhase(key, seedIdx = 0) {
         if (!patternPhases.has(key)) patternPhases.set(key, (seedIdx % 6) * 0.7);
         return patternPhases.get(key);
@@ -1008,48 +1049,111 @@
         if (targetIdx < 0 || targetIdx >= state.cycleOrder.length) return;
         const [item] = state.cycleOrder.splice(idx, 1);
         state.cycleOrder.splice(targetIdx, 0, item);
+        demoIndex = 0;
+        demoElapsed = 0;
         saveToStorage();
         renderCycleQueue();
         updateExportCode();
       }
 
+      function deselectFromQueue(key) {
+        const p = state.patterns.find((x) => x.key === key);
+        if (!p) return;
+        const reg = cardRegistry.get(key);
+        if (reg) {
+          reg.setSelected(false);
+        } else {
+          p.selected = false;
+          renderCycleQueue();
+          updateExportCode();
+          saveToStorage();
+        }
+        if (state.onlySelected) renderCards();
+        showToast("「" + p.name + "」を選択から外しました");
+      }
+
       function renderCycleQueue() {
         const selected = getSelectedPatterns();
         if (demoIndex >= selected.length) demoIndex = 0;
-        document.getElementById("cycleCountBadge").textContent = String(selected.length);
-        document.getElementById("selectedCount").textContent = String(selected.length);
-        document.getElementById("totalCount").textContent = String(state.patterns.length);
 
+        const badge = document.getElementById("cycleCountBadge");
+        const selCount = document.getElementById("selectedCount");
+        const totCount = document.getElementById("totalCount");
+        if (badge) badge.textContent = String(selected.length);
+        if (selCount) selCount.textContent = String(selected.length);
+        if (totCount) totCount.textContent = String(state.patterns.length);
+
+        if (!cycleQueueList) return;
         cycleQueueList.innerHTML = "";
+
         if (selected.length === 0) {
-          cycleQueueList.innerHTML = `<div class="text-xs p-3 rounded-xl border text-center" style="border-color: var(--border); color: var(--muted);">採用中のパターンがありません。下のカードからチェックを入れてください。</div>`;
+          const empty = document.createElement("div");
+          empty.className = "text-xs p-3 rounded-xl border text-center";
+          empty.style.borderColor = "var(--border)";
+          empty.style.color = "var(--muted)";
+          empty.textContent = "選択中のパターンがありません。下のカードから「選択する」にチェックを入れてください。";
+          cycleQueueList.appendChild(empty);
           return;
         }
 
         selected.forEach((p, i) => {
           const row = document.createElement("div");
           const isCurrent = i === demoIndex;
-          row.className = `flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs ${isCurrent ? "border-blue-500 bg-blue-50/70" : ""}`;
+          row.className = "flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs" + (isCurrent ? " border-blue-500 bg-blue-50/70" : "");
           row.style.borderColor = isCurrent ? "var(--accent)" : "var(--border)";
-          row.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-mono font-bold text-slate-400 w-4">${i + 1}</span>
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.colorMode === "rainbow" ? "#ec4899" : p.color};"></span>
-              <span class="font-medium truncate">${p.name}</span>
-              <span class="text-[10px] font-mono text-slate-400">${p.origin === "custom" ? "カスタム" : p.key}</span>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" class="up-btn px-1.5 py-0.5 rounded border bg-white hover:bg-slate-50" ${i === 0 ? "disabled" : ""}>↑</button>
-              <button type="button" class="down-btn px-1.5 py-0.5 rounded border bg-white hover:bg-slate-50" ${i === selected.length - 1 ? "disabled" : ""}>↓</button>
-            </div>
-          `;
-          row.querySelector(".up-btn").addEventListener("click", () => moveCycleKey(p.key, -1));
-          row.querySelector(".down-btn").addEventListener("click", () => moveCycleKey(p.key, 1));
+
+          const left = document.createElement("div");
+          left.className = "flex items-center gap-2 min-w-0";
+
+          const num = document.createElement("span");
+          num.className = "font-mono font-bold text-slate-400 w-4";
+          num.textContent = String(i + 1);
+
+          const dot = document.createElement("span");
+          dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
+          dot.style.background = p.colorMode === "rainbow" ? "#ec4899" : p.color;
+
+          const name = document.createElement("span");
+          name.className = "font-medium truncate";
+          name.textContent = p.name;
+
+          const tag = document.createElement("span");
+          tag.className = "text-[10px] font-mono text-slate-400 shrink-0";
+          tag.textContent = p.origin === "custom" ? "カスタム" : p.key;
+
+          left.append(num, dot, name, tag);
+
+          const actions = document.createElement("div");
+          actions.className = "flex items-center gap-1 shrink-0";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "px-1.5 py-0.5 rounded border bg-white hover:bg-slate-50";
+          upBtn.textContent = "↑";
+          upBtn.disabled = i === 0;
+          upBtn.addEventListener("click", () => moveCycleKey(p.key, -1));
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "px-1.5 py-0.5 rounded border bg-white hover:bg-slate-50";
+          downBtn.textContent = "↓";
+          downBtn.disabled = i === selected.length - 1;
+          downBtn.addEventListener("click", () => moveCycleKey(p.key, 1));
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "px-2 py-0.5 rounded border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 text-[11px] font-medium";
+          removeBtn.textContent = "選択解除";
+          removeBtn.addEventListener("click", () => deselectFromQueue(p.key));
+
+          actions.append(upBtn, downBtn, removeBtn);
+          row.append(left, actions);
           cycleQueueList.appendChild(row);
         });
       }
 
       function renderCards() {
+        if (!patternGrid) return;
         patternGrid.innerHTML = "";
         cardRegistry.clear();
 
@@ -1057,72 +1161,63 @@
 
         visible.forEach((p) => {
           const idx = state.patterns.findIndex((x) => x.key === p.key);
-          const card = document.createElement("article");
-          card.className = `pattern-card p-4 flex flex-col gap-3 cursor-pointer ${p.selected ? "selected" : ""}`;
           const isCustom = p.origin === "custom";
 
-          card.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">${idx + 1}. ${p.key}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${isCustom ? "border-violet-300 bg-violet-50 text-violet-700" : ""}" style="${isCustom ? "" : "border-color: var(--border); color: var(--muted);"}">${isCustom ? "カスタム" : "標準"}</span>
-                </div>
-                <h3 class="text-sm font-bold mt-1.5 truncate">${p.name}</h3>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <input type="color" class="color-input pattern-color" value="${normalizeHex(p.color)}" title="色" />
-                <button type="button" class="inspect-btn px-2 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">拡大</button>
-              </div>
-            </div>
+          const card = document.createElement("article");
+          card.className = "pattern-card p-4 flex flex-col gap-3 cursor-pointer" + (p.selected ? " selected" : "");
 
-            <div class="preview-stage"></div>
-            <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--muted);">${p.desc || ""}</p>
+          const header = document.createElement("div");
+          header.className = "flex items-start justify-between gap-2";
 
-            <div class="rounded-xl border px-3 py-2 space-y-1.5 text-[11px]" style="border-color: var(--border);">
-              <div class="flex items-center justify-between gap-2">
-                <span style="color: var(--muted);">速度</span>
-                <div class="flex items-center gap-1.5 flex-1 max-w-[175px]">
-                  <input type="range" class="per-speed flex-1" min="0.4" max="2.5" step="0.1" value="${getEffectiveSpeed(p).toFixed(1)}" />
-                  <span class="per-speed-val font-mono font-semibold w-10 text-right">${p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`}</span>
-                  <button type="button" class="per-speed-reset px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border);">戻す</button>
-                </div>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span style="color: var(--muted);">サイズ</span>
-                <div class="flex items-center gap-1.5 flex-1 max-w-[175px]">
-                  <input type="range" class="per-size flex-1" min="8" max="26" step="1" value="${getEffectiveSize(p)}" />
-                  <span class="per-size-val font-mono font-semibold w-10 text-right">${p.size == null ? "全体" : `${p.size}px`}</span>
-                  <button type="button" class="per-size-reset px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border);">戻す</button>
-                </div>
-              </div>
-            </div>
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "min-w-0";
 
-            <div class="flex items-center gap-2">
-              <label class="rainbow-wrap flex-1 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs cursor-pointer select-none" style="border-color: var(--border);">
-                <span class="flex items-center gap-1.5 font-medium" style="color: var(--muted);">
-                  <input type="checkbox" class="rainbow-cb w-3.5 h-3.5 accent-pink-500 rounded" ${p.colorMode === "rainbow" ? "checked" : ""} />
-                  <span>レインボー</span>
-                </span>
-                <span class="rainbow-badge font-mono text-[10px]" style="color:${p.colorMode === "rainbow" ? "#ec4899" : "var(--muted)"};">${p.colorMode === "rainbow" ? "ON" : "単色"}</span>
-              </label>
-              ${isCustom ? `
-                <button type="button" class="edit-custom-btn px-2 py-1.5 rounded-xl border text-[11px] font-medium bg-white hover:bg-slate-50" style="border-color: var(--border);">編集</button>
-                <button type="button" class="del-custom-btn px-2 py-1.5 rounded-xl border border-red-200 text-[11px] font-medium text-red-600 bg-red-50 hover:bg-red-100">削除</button>
-              ` : ""}
-            </div>
+          const badges = document.createElement("div");
+          badges.className = "flex items-center gap-1.5 flex-wrap";
 
-            <label class="select-label flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer select-none" style="border-color: var(--border); background:${p.selected ? "var(--accent-soft)" : "transparent"};">
-              <span class="flex items-center gap-2">
-                <input type="checkbox" class="select-cb w-4 h-4 accent-blue-600 rounded" ${p.selected ? "checked" : ""} />
-                <span>採用候補にする</span>
-              </span>
-              <span class="status-txt" style="color:${p.selected ? "var(--accent)" : "var(--muted)"};">${p.selected ? "採用中" : "未選択"}</span>
-            </label>
-          `;
+          const keyBadge = document.createElement("span");
+          keyBadge.className = "text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md";
+          keyBadge.style.background = "var(--accent-soft)";
+          keyBadge.style.color = "var(--accent)";
+          keyBadge.textContent = `${idx + 1}. ${p.key}`;
 
-          const stage = card.querySelector(".preview-stage");
-          const count = clamp(p.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE);
+          const originBadge = document.createElement("span");
+          originBadge.className = "text-[10px] px-1.5 py-0.5 rounded border " + (isCustom ? "border-violet-300 bg-violet-50 text-violet-700" : "");
+          if (!isCustom) {
+            originBadge.style.borderColor = "var(--border)";
+            originBadge.style.color = "var(--muted)";
+          }
+          originBadge.textContent = isCustom ? "カスタム" : "標準";
+
+          badges.append(keyBadge, originBadge);
+
+          const title = document.createElement("h3");
+          title.className = "text-sm font-bold mt-1.5 truncate";
+          title.textContent = p.name;
+
+          titleWrap.append(badges, title);
+
+          const headerActions = document.createElement("div");
+          headerActions.className = "flex items-center gap-1 shrink-0";
+
+          const colorInput = document.createElement("input");
+          colorInput.type = "color";
+          colorInput.className = "color-input";
+          colorInput.value = normalizeHex(p.color);
+          colorInput.title = "このパターンの色";
+
+          const inspectBtn = document.createElement("button");
+          inspectBtn.type = "button";
+          inspectBtn.className = "px-2 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50";
+          inspectBtn.style.borderColor = "var(--border)";
+          inspectBtn.textContent = "拡大";
+
+          headerActions.append(colorInput, inspectBtn);
+          header.append(titleWrap, headerActions);
+
+          const stage = document.createElement("div");
+          stage.className = "preview-stage";
+          const count = Math.round(clamp(p.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE));
           const dots = Array.from({ length: count }, () => {
             const el = document.createElement("div");
             el.className = "dot";
@@ -1130,16 +1225,142 @@
             return el;
           });
 
-          const colorInput = card.querySelector(".pattern-color");
-          const speedInput = card.querySelector(".per-speed");
-          const speedVal = card.querySelector(".per-speed-val");
-          const sizeInput = card.querySelector(".per-size");
-          const sizeVal = card.querySelector(".per-size-val");
-          const rainbowCb = card.querySelector(".rainbow-cb");
-          const rainbowBadge = card.querySelector(".rainbow-badge");
-          const selectCb = card.querySelector(".select-cb");
-          const selectLabel = card.querySelector(".select-label");
-          const statusTxt = card.querySelector(".status-txt");
+          const desc = document.createElement("p");
+          desc.className = "text-xs leading-relaxed line-clamp-2";
+          desc.style.color = "var(--muted)";
+          desc.textContent = p.desc || "";
+
+          const ctrlBox = document.createElement("div");
+          ctrlBox.className = "rounded-xl border px-3 py-2 space-y-1.5 text-[11px]";
+          ctrlBox.style.borderColor = "var(--border)";
+
+          const speedRow = document.createElement("div");
+          speedRow.className = "flex items-center justify-between gap-2";
+          const speedLabel = document.createElement("span");
+          speedLabel.style.color = "var(--muted)";
+          speedLabel.textContent = "速度";
+          const speedRight = document.createElement("div");
+          speedRight.className = "flex items-center gap-1.5 flex-1 max-w-[175px]";
+          const speedInput = document.createElement("input");
+          speedInput.type = "range";
+          speedInput.className = "flex-1";
+          speedInput.min = "0.4";
+          speedInput.max = "2.5";
+          speedInput.step = "0.1";
+          speedInput.value = getEffectiveSpeed(p).toFixed(1);
+          const speedVal = document.createElement("span");
+          speedVal.className = "font-mono font-semibold w-10 text-right";
+          speedVal.textContent = p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`;
+          const speedReset = document.createElement("button");
+          speedReset.type = "button";
+          speedReset.className = "px-1.5 py-0.5 rounded border text-[10px]";
+          speedReset.style.borderColor = "var(--border)";
+          speedReset.textContent = "戻す";
+          speedRight.append(speedInput, speedVal, speedReset);
+          speedRow.append(speedLabel, speedRight);
+
+          const sizeRow = document.createElement("div");
+          sizeRow.className = "flex items-center justify-between gap-2";
+          const sizeLabel = document.createElement("span");
+          sizeLabel.style.color = "var(--muted)";
+          sizeLabel.textContent = "サイズ";
+          const sizeRight = document.createElement("div");
+          sizeRight.className = "flex items-center gap-1.5 flex-1 max-w-[175px]";
+          const sizeInput = document.createElement("input");
+          sizeInput.type = "range";
+          sizeInput.className = "flex-1";
+          sizeInput.min = "8";
+          sizeInput.max = "26";
+          sizeInput.step = "1";
+          sizeInput.value = String(getEffectiveSize(p));
+          const sizeVal = document.createElement("span");
+          sizeVal.className = "font-mono font-semibold w-10 text-right";
+          sizeVal.textContent = p.size == null ? "全体" : `${p.size}px`;
+          const sizeReset = document.createElement("button");
+          sizeReset.type = "button";
+          sizeReset.className = "px-1.5 py-0.5 rounded border text-[10px]";
+          sizeReset.style.borderColor = "var(--border)";
+          sizeReset.textContent = "戻す";
+          sizeRight.append(sizeInput, sizeVal, sizeReset);
+          sizeRow.append(sizeLabel, sizeRight);
+
+          ctrlBox.append(speedRow, sizeRow);
+
+          const modeRow = document.createElement("div");
+          modeRow.className = "flex items-center gap-2";
+
+          const rainbowLabel = document.createElement("label");
+          rainbowLabel.className = "flex-1 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs cursor-pointer select-none";
+          rainbowLabel.style.borderColor = "var(--border)";
+
+          const rainbowLeft = document.createElement("span");
+          rainbowLeft.className = "flex items-center gap-1.5 font-medium";
+          rainbowLeft.style.color = "var(--muted)";
+
+          const rainbowCb = document.createElement("input");
+          rainbowCb.type = "checkbox";
+          rainbowCb.className = "w-3.5 h-3.5 accent-pink-500 rounded";
+          rainbowCb.checked = p.colorMode === "rainbow";
+
+          const rainbowText = document.createElement("span");
+          rainbowText.textContent = "レインボー";
+          rainbowLeft.append(rainbowCb, rainbowText);
+
+          const rainbowBadge = document.createElement("span");
+          rainbowBadge.className = "font-mono text-[10px]";
+          rainbowBadge.style.color = p.colorMode === "rainbow" ? "#ec4899" : "var(--muted)";
+          rainbowBadge.textContent = p.colorMode === "rainbow" ? "ON" : "単色";
+          rainbowLabel.append(rainbowLeft, rainbowBadge);
+          modeRow.append(rainbowLabel);
+
+          if (isCustom) {
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "px-2 py-1.5 rounded-xl border text-[11px] font-medium bg-white hover:bg-slate-50";
+            editBtn.style.borderColor = "var(--border)";
+            editBtn.textContent = "編集";
+            editBtn.addEventListener("click", (e) => { e.stopPropagation(); openBuilderModal(p.key); });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "px-2 py-1.5 rounded-xl border border-red-200 text-[11px] font-medium text-red-600 bg-red-50 hover:bg-red-100";
+            delBtn.textContent = "削除";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              state.patterns = state.patterns.filter((x) => x.key !== p.key);
+              state.cycleOrder = state.cycleOrder.filter((k) => k !== p.key);
+              saveToStorage();
+              renderCards();
+              renderCycleQueue();
+              updateExportCode();
+              showToast(`カスタム "${p.name}" を削除しました`);
+            });
+            modeRow.append(editBtn, delBtn);
+          }
+
+          const selectLabel = document.createElement("label");
+          selectLabel.className = "flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer select-none";
+          selectLabel.style.borderColor = "var(--border)";
+          selectLabel.style.background = p.selected ? "var(--accent-soft)" : "transparent";
+
+          const selectLeft = document.createElement("span");
+          selectLeft.className = "flex items-center gap-2";
+
+          const selectCb = document.createElement("input");
+          selectCb.type = "checkbox";
+          selectCb.className = "w-4 h-4 accent-blue-600 rounded";
+          selectCb.checked = p.selected;
+
+          const selectText = document.createElement("span");
+          selectText.textContent = "選択する";
+          selectLeft.append(selectCb, selectText);
+
+          const statusTxt = document.createElement("span");
+          statusTxt.style.color = p.selected ? "var(--accent)" : "var(--muted)";
+          statusTxt.textContent = p.selected ? "選択中" : "未選択";
+          selectLabel.append(selectLeft, statusTxt);
+
+          card.append(header, stage, desc, ctrlBox, modeRow, selectLabel);
 
           const entry = {
             key: p.key,
@@ -1148,13 +1369,16 @@
               p.selected = Boolean(checked);
               selectCb.checked = p.selected;
               card.classList.toggle("selected", p.selected);
-              selectLabel.style.backgroundColor = p.selected ? "var(--accent-soft)" : "transparent";
-              statusTxt.textContent = p.selected ? "採用中" : "未選択";
+              selectLabel.style.background = p.selected ? "var(--accent-soft)" : "transparent";
+              statusTxt.textContent = p.selected ? "選択中" : "未選択";
               statusTxt.style.color = p.selected ? "var(--accent)" : "var(--muted)";
               renderCycleQueue();
               updateExportCode();
               saveToStorage();
-              if (state.modalKey === p.key) document.getElementById("modalSelectCheckbox").checked = p.selected;
+              if (state.modalKey === p.key) {
+                const mCb = document.getElementById("modalSelectCheckbox");
+                if (mCb) mCb.checked = p.selected;
+              }
             },
             setColor(hex) {
               p.color = normalizeHex(hex);
@@ -1162,7 +1386,10 @@
               renderCycleQueue();
               updateExportCode();
               saveToStorage();
-              if (state.modalKey === p.key) document.getElementById("modalColorInput").value = p.color;
+              if (state.modalKey === p.key) {
+                const mCol = document.getElementById("modalColorInput");
+                if (mCol) mCol.value = p.color;
+              }
             },
             setColorMode(mode) {
               p.colorMode = mode === "rainbow" ? "rainbow" : "solid";
@@ -1172,7 +1399,10 @@
               renderCycleQueue();
               updateExportCode();
               saveToStorage();
-              if (state.modalKey === p.key) document.getElementById("modalRainbowCheckbox").checked = p.colorMode === "rainbow";
+              if (state.modalKey === p.key) {
+                const mRb = document.getElementById("modalRainbowCheckbox");
+                if (mRb) mRb.checked = p.colorMode === "rainbow";
+              }
             },
             setSpeed(val) {
               p.speed = val == null ? null : clamp(Number(val) || 1.0, 0.4, 2.5);
@@ -1193,36 +1423,22 @@
           };
 
           card.addEventListener("click", () => openInspectModal(p.key));
-          card.querySelector(".inspect-btn")?.addEventListener("click", (e) => { e.stopPropagation(); openInspectModal(p.key); });
-          colorInput?.addEventListener("click", (e) => e.stopPropagation());
-          colorInput?.addEventListener("input", (e) => { entry.setColor(e.target.value); entry.setColorMode("solid"); });
-          speedInput?.addEventListener("click", (e) => e.stopPropagation());
-          speedInput?.addEventListener("input", (e) => entry.setSpeed(Number(e.target.value)));
-          card.querySelector(".per-speed-reset")?.addEventListener("click", (e) => { e.stopPropagation(); entry.setSpeed(null); });
-          sizeInput?.addEventListener("click", (e) => e.stopPropagation());
-          sizeInput?.addEventListener("input", (e) => entry.setSize(Number(e.target.value)));
-          card.querySelector(".per-size-reset")?.addEventListener("click", (e) => { e.stopPropagation(); entry.setSize(null); });
-          card.querySelector(".rainbow-wrap")?.addEventListener("click", (e) => e.stopPropagation());
-          rainbowCb?.addEventListener("change", (e) => entry.setColorMode(e.target.checked ? "rainbow" : "solid"));
-          selectLabel?.addEventListener("click", (e) => e.stopPropagation());
-          selectCb?.addEventListener("change", (e) => {
+          inspectBtn.addEventListener("click", (e) => { e.stopPropagation(); openInspectModal(p.key); });
+          colorInput.addEventListener("click", (e) => e.stopPropagation());
+          colorInput.addEventListener("input", (e) => { entry.setColor(e.target.value); entry.setColorMode("solid"); });
+          speedInput.addEventListener("click", (e) => e.stopPropagation());
+          speedInput.addEventListener("input", (e) => entry.setSpeed(Number(e.target.value)));
+          speedReset.addEventListener("click", (e) => { e.stopPropagation(); entry.setSpeed(null); });
+          sizeInput.addEventListener("click", (e) => e.stopPropagation());
+          sizeInput.addEventListener("input", (e) => entry.setSize(Number(e.target.value)));
+          sizeReset.addEventListener("click", (e) => { e.stopPropagation(); entry.setSize(null); });
+          rainbowLabel.addEventListener("click", (e) => e.stopPropagation());
+          rainbowCb.addEventListener("change", (e) => entry.setColorMode(e.target.checked ? "rainbow" : "solid"));
+          selectLabel.addEventListener("click", (e) => e.stopPropagation());
+          selectCb.addEventListener("change", (e) => {
             entry.setSelected(e.target.checked);
             if (state.onlySelected) renderCards();
           });
-
-          if (isCustom) {
-            card.querySelector(".edit-custom-btn")?.addEventListener("click", (e) => { e.stopPropagation(); openBuilderModal(p.key); });
-            card.querySelector(".del-custom-btn")?.addEventListener("click", (e) => {
-              e.stopPropagation();
-              state.patterns = state.patterns.filter((x) => x.key !== p.key);
-              state.cycleOrder = state.cycleOrder.filter((k) => k !== p.key);
-              saveToStorage();
-              renderCards();
-              renderCycleQueue();
-              updateExportCode();
-              showToast(`カスタム "${p.name}" を削除しました`);
-            });
-          }
 
           cardRegistry.set(p.key, entry);
           patternGrid.appendChild(card);
@@ -1257,10 +1473,14 @@
 
       const inspectModal = document.getElementById("inspectModal");
       function syncModalControls(p) {
-        document.getElementById("modalSpeedInput").value = getEffectiveSpeed(p).toFixed(1);
-        document.getElementById("modalSpeedVal").textContent = p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`;
-        document.getElementById("modalSizeInput").value = String(getEffectiveSize(p));
-        document.getElementById("modalSizeVal").textContent = p.size == null ? "全体" : `${p.size}px`;
+        const spIn = document.getElementById("modalSpeedInput");
+        const spVal = document.getElementById("modalSpeedVal");
+        const szIn = document.getElementById("modalSizeInput");
+        const szVal = document.getElementById("modalSizeVal");
+        if (spIn) spIn.value = getEffectiveSpeed(p).toFixed(1);
+        if (spVal) spVal.textContent = p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`;
+        if (szIn) szIn.value = String(getEffectiveSize(p));
+        if (szVal) szVal.textContent = p.size == null ? "全体" : `${p.size}px`;
       }
 
       function openInspectModal(key) {
@@ -1306,19 +1526,20 @@
       // カスタムビルダー
       function getBuilderDraft() {
         const name = (document.getElementById("customNameInput")?.value || "カスタム動き").trim();
-        const rawKey = (document.getElementById("customKeyInput")?.value || name).trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+        const rawKey = (document.getElementById("customKeyInput")?.value || name)
+          .trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
         return {
           key: state.editingCustomKey || (rawKey || `custom_${Date.now().toString(36)}`),
           name,
           origin: "custom",
           desc: (document.getElementById("customDescInput")?.value || "カスタム数式パターン").trim(),
           formula: document.getElementById("customFormulaSelect")?.value || "lissajous",
-          dotCount: clamp(Number(document.getElementById("customDotCountSelect")?.value) || 5, 3, 8),
+          dotCount: Math.round(clamp(Number(document.getElementById("customDotCountSelect")?.value) || 5, 1, DEMO_POOL_SIZE)),
           params: {
-            amp: Number(document.getElementById("cAmpInput")?.value || 2.4),
-            freq: Number(document.getElementById("cFreqInput")?.value || 2.6),
-            spread: Number(document.getElementById("cSpreadInput")?.value || 0.65),
-            rot: Number(document.getElementById("cRotInput")?.value || 0.4)
+            amp: clamp(Number(document.getElementById("cAmpInput")?.value || 2.4), 0.5, 4.5),
+            freq: clamp(Number(document.getElementById("cFreqInput")?.value || 2.6), 0.5, 6.0),
+            spread: clamp(Number(document.getElementById("cSpreadInput")?.value || 0.65), 0.0, 2.0),
+            rot: clamp(Number(document.getElementById("cRotInput")?.value || 0.4), -3.14, 3.14)
           },
           color: normalizeHex(document.getElementById("customColorInput")?.value || "#8b5cf6"),
           colorMode: document.getElementById("customRainbowInput")?.checked ? "rainbow" : "solid",
@@ -1385,6 +1606,7 @@
           state.patterns.push(draft);
           state.cycleOrder.push(draft.key);
         }
+        sanitizeStateCollections();
         saveToStorage();
         closeBuilderModal();
         renderCards();
@@ -1577,7 +1799,7 @@
           btn.className = active
             ? "px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600"
             : "px-3 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50";
-          if (!active) btn.style.borderColor = "var(--border)";
+          btn.style.borderColor = active ? "transparent" : "var(--border)";
         });
         updateExportCode();
       }
@@ -1592,7 +1814,7 @@
       // ライブラリJSON書出・読込・リセット
       document.getElementById("exportLibraryBtn")?.addEventListener("click", () => {
         const blob = new Blob([JSON.stringify({
-          version: 2,
+          version: 3,
           defaults: { color: state.color, size: state.size, speed: state.speed },
           patterns: state.patterns,
           cycleOrder: state.cycleOrder
@@ -1618,9 +1840,10 @@
           state.cycleOrder = Array.isArray(data.cycleOrder) ? data.cycleOrder : data.patterns.map((p) => p.key);
           if (data.defaults) {
             if (data.defaults.color) state.color = normalizeHex(data.defaults.color);
-            if (typeof data.defaults.size === "number") state.size = clamp(data.defaults.size, 8, 26);
+            if (typeof data.defaults.size === "number") state.size = Math.round(clamp(data.defaults.size, 8, 26));
             if (typeof data.defaults.speed === "number") state.speed = clamp(data.defaults.speed, 0.4, 2.5);
           }
+          sanitizeStateCollections();
           saveToStorage();
           syncGlobalInputs();
           renderCards();
@@ -1648,37 +1871,41 @@
 
       // グローバル操作
       function syncGlobalInputs() {
-        document.getElementById("baseColorInput").value = state.color;
-        document.getElementById("sizeInput").value = String(state.size);
-        document.getElementById("sizeVal").textContent = `${state.size}px`;
-        document.getElementById("speedInput").value = state.speed.toFixed(1);
-        document.getElementById("speedVal").textContent = `${state.speed.toFixed(1)}x`;
-        document.getElementById("stepDurInput").value = state.stepDuration.toFixed(1);
-        document.getElementById("stepDurVal").textContent = `${state.stepDuration.toFixed(1)}s`;
-        document.getElementById("blendDurInput").value = state.blendDuration.toFixed(1);
-        document.getElementById("blendDurVal").textContent = `${state.blendDuration.toFixed(1)}s`;
-        document.getElementById("cycleInput").value = state.colorCycleSeconds.toFixed(1);
-        document.getElementById("cycleVal").textContent = `${state.colorCycleSeconds.toFixed(1)}s`;
-        document.getElementById("seamlessColorCheckbox").checked = state.seamlessColor;
-        document.getElementById("randomColorOnSwitchCheckbox").checked = state.randomColorOnSwitch;
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+        setVal("baseColorInput", state.color);
+        setVal("sizeInput", String(state.size));
+        setTxt("sizeVal", `${state.size}px`);
+        setVal("speedInput", state.speed.toFixed(1));
+        setTxt("speedVal", `${state.speed.toFixed(1)}x`);
+        setVal("stepDurInput", state.stepDuration.toFixed(1));
+        setTxt("stepDurVal", `${state.stepDuration.toFixed(1)}s`);
+        setVal("blendDurInput", state.blendDuration.toFixed(1));
+        setTxt("blendDurVal", `${state.blendDuration.toFixed(1)}s`);
+        setVal("cycleInput", state.colorCycleSeconds.toFixed(1));
+        setTxt("cycleVal", `${state.colorCycleSeconds.toFixed(1)}s`);
+        const sc = document.getElementById("seamlessColorCheckbox");
+        if (sc) sc.checked = state.seamlessColor;
+        const rc = document.getElementById("randomColorOnSwitchCheckbox");
+        if (rc) rc.checked = state.randomColorOnSwitch;
       }
 
       document.getElementById("baseColorInput")?.addEventListener("input", (e) => { state.color = normalizeHex(e.target.value); saveToStorage(); updateExportCode(); });
       document.getElementById("sizeInput")?.addEventListener("input", (e) => {
-        state.size = Number(e.target.value);
+        state.size = Math.round(clamp(Number(e.target.value) || 14, 8, 26));
         document.getElementById("sizeVal").textContent = `${state.size}px`;
         state.patterns.forEach((p) => { if (p.size == null) cardRegistry.get(p.key)?.setSize(null); });
         saveToStorage();
       });
       document.getElementById("speedInput")?.addEventListener("input", (e) => {
-        state.speed = Number(e.target.value);
+        state.speed = clamp(Number(e.target.value) || 1.0, 0.4, 2.5);
         document.getElementById("speedVal").textContent = `${state.speed.toFixed(1)}x`;
         state.patterns.forEach((p) => { if (p.speed == null) cardRegistry.get(p.key)?.setSpeed(null); });
         saveToStorage();
       });
-      document.getElementById("stepDurInput")?.addEventListener("input", (e) => { state.stepDuration = Number(e.target.value); document.getElementById("stepDurVal").textContent = `${state.stepDuration.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
-      document.getElementById("blendDurInput")?.addEventListener("input", (e) => { state.blendDuration = Number(e.target.value); document.getElementById("blendDurVal").textContent = `${state.blendDuration.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
-      document.getElementById("cycleInput")?.addEventListener("input", (e) => { state.colorCycleSeconds = Number(e.target.value); document.getElementById("cycleVal").textContent = `${state.colorCycleSeconds.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
+      document.getElementById("stepDurInput")?.addEventListener("input", (e) => { state.stepDuration = clamp(Number(e.target.value) || 3.0, 1.0, 8.0); document.getElementById("stepDurVal").textContent = `${state.stepDuration.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
+      document.getElementById("blendDurInput")?.addEventListener("input", (e) => { state.blendDuration = clamp(Number(e.target.value) || 0.8, 0.1, 2.0); document.getElementById("blendDurVal").textContent = `${state.blendDuration.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
+      document.getElementById("cycleInput")?.addEventListener("input", (e) => { state.colorCycleSeconds = clamp(Number(e.target.value) || 6.0, 1.5, 15.0); document.getElementById("cycleVal").textContent = `${state.colorCycleSeconds.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
       document.getElementById("seamlessColorCheckbox")?.addEventListener("change", (e) => { state.seamlessColor = e.target.checked; saveToStorage(); updateExportCode(); });
       document.getElementById("randomColorOnSwitchCheckbox")?.addEventListener("change", (e) => {
         state.randomColorOnSwitch = e.target.checked;
@@ -1692,7 +1919,7 @@
       document.getElementById("allRainbowBtn")?.addEventListener("click", () => { cardRegistry.forEach((r) => r.setColorMode("rainbow")); showToast("全パターンをレインボーにしました"); });
       document.getElementById("allSolidBtn")?.addEventListener("click", () => { cardRegistry.forEach((r) => r.setColorMode("solid")); showToast("全パターンを単色に戻しました"); });
 
-      document.getElementById("selectAllBtn")?.addEventListener("click", () => { cardRegistry.forEach((r) => r.setSelected(true)); renderCycleQueue(); updateExportCode(); showToast("すべて採用しました"); });
+      document.getElementById("selectAllBtn")?.addEventListener("click", () => { cardRegistry.forEach((r) => r.setSelected(true)); renderCycleQueue(); updateExportCode(); showToast("すべて選択しました"); });
       document.getElementById("clearAllBtn")?.addEventListener("click", () => { state.switchColorOverride = null; cardRegistry.forEach((r) => r.setSelected(false)); renderCycleQueue(); updateExportCode(); showToast("すべて解除しました"); });
       document.getElementById("onlySelectedFilter")?.addEventListener("change", (e) => { state.onlySelected = e.target.checked; renderCards(); });
 
@@ -1725,11 +1952,10 @@
       document.getElementById("demoPrevBtn")?.addEventListener("click", () => stepDemo(-1));
       document.getElementById("demoNextBtn")?.addEventListener("click", () => stepDemo(1));
 
-      // 選択中をランダム化（Fisher-YatesでcycleOrder内の選択中キーをシャッフル）
       document.getElementById("shuffleSelectedBtn")?.addEventListener("click", () => {
         const selected = getSelectedPatterns();
         if (selected.length <= 1) {
-          showToast("シャッフルするには2件以上の採用が必要です");
+          showToast("シャッフルするには2件以上の選択が必要です");
           return;
         }
         const selectedKeys = selected.map((p) => p.key);
@@ -1748,11 +1974,10 @@
         showToast("選択中サイクルの順番をランダム化しました");
       });
 
-      // 今すぐランダム切替
       document.getElementById("switchRandomNowBtn")?.addEventListener("click", () => {
         const selected = getSelectedPatterns();
         if (selected.length === 0) {
-          showToast("採用中のパターンがありません");
+          showToast("選択中のパターンがありません");
           return;
         }
         if (selected.length === 1) {
@@ -1768,11 +1993,10 @@
         showToast(`"${selected[demoIndex].name}" に切り替えました`);
       });
 
-      // 色だけランダム設定（単発ランダム単色・レインボーはONにしない）
       document.getElementById("randomSolidColorBtn")?.addEventListener("click", () => {
         const selected = getSelectedPatterns();
         if (selected.length === 0) {
-          showToast("採用中のパターンがありません");
+          showToast("選択中のパターンがありません");
           return;
         }
         state.switchColorOverride = null;
@@ -1793,7 +2017,7 @@
         showToast("選択中パターンの色を単発ランダム設定しました");
       });
 
-      // メインループ
+      // メインアニメーションループ
       let lastTime = performance.now();
 
       function animate(now) {
@@ -1809,7 +2033,7 @@
             const phase = getPatternPhase(p.key, cIdx) + (state.demoPlaying ? dt * getEffectiveSpeed(p) : 0);
             patternPhases.set(p.key, phase);
             const baseSize = getEffectiveSize(p);
-            const count = clamp(p.dotCount || DEFAULT_DOT_COUNT, 1, entry.dots.length);
+            const count = Math.round(clamp(p.dotCount || DEFAULT_DOT_COUNT, 1, entry.dots.length));
             for (let i = 0; i < entry.dots.length; i++) {
               if (i >= count) { entry.dots[i].style.opacity = "0"; continue; }
               const { cssColor } = getPatternColor(p, cIdx, colorPhase, i);
@@ -1822,17 +2046,21 @@
           const selected = getSelectedPatterns();
           const badge = document.getElementById("demoBadge");
           const blendBadge = document.getElementById("demoBlendBadge");
+          const emptyMsg = document.getElementById("demoEmptyMessage");
           const statusText = document.getElementById("demoStatusText");
           const progressText = document.getElementById("demoProgressText");
           const progressBar = document.getElementById("demoProgressBar");
 
           if (selected.length === 0) {
             demoDots.forEach((d) => { d.style.opacity = "0"; });
+            emptyMsg?.classList.remove("hidden");
             if (badge) badge.textContent = "選択なし";
             if (blendBadge) blendBadge.textContent = "待機中";
+            if (statusText) statusText.textContent = "パターンを選択してください";
             if (progressText) progressText.textContent = "0 / 0";
             if (progressBar) progressBar.style.width = "0%";
           } else {
+            emptyMsg?.classList.add("hidden");
             if (demoIndex >= selected.length) demoIndex = 0;
             const nextIndex = (demoIndex + 1) % selected.length;
             const cur = selected[demoIndex];
@@ -1871,8 +2099,8 @@
 
             const sizeA = getEffectiveSize(activeCur) * 1.45;
             const sizeB = getEffectiveSize(activeNext) * 1.45;
-            const countA = clamp(activeCur.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE);
-            const countB = clamp(activeNext.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE);
+            const countA = Math.round(clamp(activeCur.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE));
+            const countB = Math.round(clamp(activeNext.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE));
             const activeCount = Math.max(countA, countB);
 
             if (badge) badge.textContent = `${demoIndex + 1}. ${activeCur.name}`;
@@ -1911,7 +2139,7 @@
               const mp = state.patterns[mIdx];
               const mPhase = getPatternPhase(mp.key, mIdx);
               const mSize = getEffectiveSize(mp) * 1.55;
-              const count = clamp(mp.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE);
+              const count = Math.round(clamp(mp.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE));
               for (let i = 0; i < modalDots.length; i++) {
                 if (i >= count) { modalDots[i].style.opacity = "0"; continue; }
                 const { cssColor } = getPatternColor(mp, mIdx, colorPhase, i);
@@ -1924,7 +2152,7 @@
           if (builderModal && !builderModal.classList.contains("hidden")) {
             const draft = getBuilderDraft();
             if (state.demoPlaying) builderPhase += dt * state.speed;
-            const count = clamp(draft.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE);
+            const count = Math.round(clamp(draft.dotCount || DEFAULT_DOT_COUNT, 1, DEMO_POOL_SIZE));
             for (let i = 0; i < builderDots.length; i++) {
               if (i >= count) { builderDots[i].style.opacity = "0"; continue; }
               const { cssColor } = getPatternColor(draft, 0, colorPhase, i);
