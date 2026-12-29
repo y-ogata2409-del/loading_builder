@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ローディングパターン比較モック（全12種・個別設定対応）</title>
+  <title>ローディング・パターン工房 | Loading Pattern Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -13,19 +13,8 @@
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.12);
-    }
-
-    body.dark {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #60a5fa;
-      --accent-soft: rgba(96, 165, 250, 0.16);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.11);
     }
 
     * {
@@ -37,25 +26,26 @@
       font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
-      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
     }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
 
     .pattern-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .pattern-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
     }
 
     .pattern-card.selected {
@@ -65,16 +55,32 @@
 
     .preview-stage {
       position: relative;
-      height: 138px;
+      height: 132px;
       border-radius: 12px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       overflow: hidden;
     }
 
+    .demo-stage {
+      position: relative;
+      height: 260px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .demo-stage.dark {
+      background: #0b1120;
+      border-color: #1e293b;
+      color: #f8fafc;
+    }
+
     .modal-stage {
       position: relative;
-      height: 250px;
+      height: 230px;
       border-radius: 14px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -91,7 +97,7 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
     }
 
-    .pattern-color-input {
+    .color-input {
       width: 30px;
       height: 24px;
       padding: 0;
@@ -115,120 +121,316 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 80;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 90;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
     }
 
     .toast.show {
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    pre.code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
   </style>
 </head>
 <body class="min-h-screen">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- エラーバナー（万が一の例外時も画面を維持） -->
+    <!-- エラーバナー -->
     <div id="errorBanner" class="hidden rounded-xl border border-red-300 bg-red-50 text-red-900 px-4 py-3 text-sm flex items-center justify-between gap-3">
       <span id="errorMessage">描画中に問題が発生しました。</span>
       <button id="dismissErrorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-xs font-semibold">閉じる</button>
     </div>
 
     <!-- ヘッダー -->
-    <header class="panel p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <header class="panel p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
         <div class="flex items-center gap-2.5 flex-wrap">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ローディングパターン比較モック</h1>
-          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">全12種・個別設定対応</span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ローディング・パターン工房</h1>
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">Loading Pattern Studio</span>
         </div>
         <p class="text-sm mt-1" style="color: var(--muted);">
-          5ドット構成の12パターンをリアルタイム比較できます。パターンごとに色・レインボー・再生速度・サイズを個別指定でき、OKLab色空間で滑らかに遷移します。
+          ドットローディングの設計・カスタム作成・選択中サイクルデモ・アプリ別取り込みコード出力を1つにまとめたスタジオです。
         </p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="themeBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium border" style="border-color: var(--border); background: var(--surface-2);">
-          ダーク背景に切替
+        <button id="openBuilderBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">
+          ＋ 新規パターン作成
         </button>
-        <button id="playPauseBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">
-          一時停止
+        <button id="exportLibraryBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">
+          ライブラリJSON書出
         </button>
-        <button id="resetAllBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium border" style="border-color: var(--border);">
-          全採用・個別解除
+        <button id="importLibraryBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">
+          JSON読込
+        </button>
+        <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        <button id="resetStorageBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium border text-red-600 border-red-200 bg-red-50 hover:bg-red-100">
+          初期状態に戻す
         </button>
       </div>
     </header>
 
-    <!-- グローバル操作パネル -->
-    <section class="panel p-5 space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border" style="border-color: var(--border);">
+    <!-- 選択中サイクル・デモ＆全体設定 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- 左: 選択中サイクル・デモステージ -->
+      <div class="panel p-5 lg:col-span-7 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <div class="text-xs font-medium" style="color: var(--muted);">基準カラー</div>
-            <div id="baseColorHex" class="text-xs font-mono font-semibold">#3b82f6</div>
+            <h2 class="text-base font-bold">選択中サイクル・デモ</h2>
+            <p class="text-xs" style="color: var(--muted);">採用チェックを入れたパターンのみを順番にループ再生し、遷移感を確かめます。</p>
           </div>
-          <input id="baseColorInput" type="color" value="#3b82f6" class="pattern-color-input" />
-        </label>
-
-        <div class="px-3.5 py-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border);">
-          <div class="flex items-center justify-between text-xs">
-            <span style="color: var(--muted);">基準サイズ</span>
-            <span id="sizeVal" class="font-mono font-semibold">14px</span>
+          <div class="flex items-center gap-2">
+            <button id="demoThemeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">
+              ダーク背景
+            </button>
+            <button id="demoPlayBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700">
+              一時停止
+            </button>
+            <button id="demoPrevBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">
+              前へ
+            </button>
+            <button id="demoNextBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">
+              次へ
+            </button>
           </div>
-          <input id="sizeInput" type="range" min="8" max="26" step="1" value="14" class="w-full" />
         </div>
 
-        <div class="px-3.5 py-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border);">
-          <div class="flex items-center justify-between text-xs">
-            <span style="color: var(--muted);">基準再生速度</span>
-            <span id="speedVal" class="font-mono font-semibold">1.0x</span>
+        <div id="demoStage" class="demo-stage">
+          <div id="demoBadge" class="absolute top-3 left-3 text-xs font-semibold px-3 py-1 rounded-full bg-slate-900/10 text-slate-800">
+            待機中
           </div>
-          <input id="speedInput" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" />
+          <div id="demoBlendBadge" class="absolute top-3 right-3 text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-900/10 text-slate-700">
+            OKLab
+          </div>
+          <div id="demoDotsWrap" class="relative w-full h-full"></div>
         </div>
 
-        <div class="px-3.5 py-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border);">
-          <div class="flex items-center justify-between text-xs">
-            <span style="color: var(--muted);">変色サイクル周期</span>
-            <span id="cycleVal" class="font-mono font-semibold">6.0s</span>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
+            <span id="demoStatusText">サイクル再生中</span>
+            <span id="demoProgressText" class="font-mono">0 / 0</span>
           </div>
-          <input id="cycleInput" type="range" min="1.5" max="15.0" step="0.5" value="6.0" class="w-full" />
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div id="demoProgressBar" class="h-full bg-blue-600 transition-[width] duration-75" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="p-3 rounded-xl border space-y-1" style="border-color: var(--border);">
+            <div class="flex items-center justify-between text-xs">
+              <span style="color: var(--muted);">ステップ滞在秒数</span>
+              <span id="stepDurVal" class="font-mono font-semibold">3.0s</span>
+            </div>
+            <input id="stepDurInput" type="range" min="1.0" max="8.0" step="0.5" value="3.0" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl border space-y-1" style="border-color: var(--border);">
+            <div class="flex items-center justify-between text-xs">
+              <span style="color: var(--muted);">遷移ブレンド時間</span>
+              <span id="blendDurVal" class="font-mono font-semibold">0.8s</span>
+            </div>
+            <input id="blendDurInput" type="range" min="0.1" max="2.0" step="0.1" value="0.8" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl border space-y-1" style="border-color: var(--border);">
+            <div class="flex items-center justify-between text-xs">
+              <span style="color: var(--muted);">変色サイクル周期</span>
+              <span id="cycleVal" class="font-mono font-semibold">6.0s</span>
+            </div>
+            <input id="cycleInput" type="range" min="1.5" max="15.0" step="0.5" value="6.0" class="w-full" />
+          </div>
         </div>
       </div>
 
-      <div class="pt-3 border-t flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3" style="border-color: var(--border);">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-medium" style="color: var(--muted);">カラー一括操作:</span>
-          <button id="unifyColorBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">全パターン同色</button>
-          <button id="presetPaletteBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">プリセット配色</button>
-          <button id="randomPaletteBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">ランダム配色</button>
-          <button id="allRainbowBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6);">全レインボー</button>
-          <button id="allSolidBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">全単色に戻す</button>
+      <!-- 右: 選択中サイクル順＆グローバル基準設定 -->
+      <div class="panel p-5 lg:col-span-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">サイクル順序（選択中のみ）</h2>
+            <p class="text-xs" style="color: var(--muted);">上下ボタンでデモ＆出力の並び順を変更できます。</p>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">
+            <span id="cycleCountBadge">0</span>件
+          </span>
         </div>
 
-        <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
-          <input id="seamlessColorCheckbox" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
-          <span>OKLabシームレス色遷移</span>
-        </label>
+        <div id="cycleQueueList" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-1"></div>
+
+        <div class="pt-3 border-t space-y-3" style="border-color: var(--border);">
+          <div class="text-xs font-bold" style="color: var(--muted);">全体基準値・一括配色</div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <label class="flex items-center justify-between px-2.5 py-2 rounded-xl border text-xs" style="border-color: var(--border);">
+              <span style="color: var(--muted);">基準色</span>
+              <input id="baseColorInput" type="color" value="#3b82f6" class="color-input" />
+            </label>
+            <div class="px-2.5 py-2 rounded-xl border text-xs space-y-1" style="border-color: var(--border);">
+              <div class="flex justify-between"><span style="color: var(--muted);">サイズ</span><span id="sizeVal" class="font-mono font-semibold">14px</span></div>
+              <input id="sizeInput" type="range" min="8" max="26" step="1" value="14" class="w-full" />
+            </div>
+            <div class="px-2.5 py-2 rounded-xl border text-xs space-y-1" style="border-color: var(--border);">
+              <div class="flex justify-between"><span style="color: var(--muted);">速度</span><span id="speedVal" class="font-mono font-semibold">1.0x</span></div>
+              <input id="speedInput" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="unifyColorBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">全同色</button>
+            <button id="presetPaletteBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">プリセット</button>
+            <button id="randomPaletteBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">ランダム</button>
+            <button id="allRainbowBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white" style="background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6);">全レインボー</button>
+            <button id="allSolidBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">全単色</button>
+            <label class="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer select-none">
+              <input id="seamlessColorCheckbox" type="checkbox" checked class="w-3.5 h-3.5 accent-blue-600 rounded" />
+              <span>OKLab遷移</span>
+            </label>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 採用状況＆エクスポートバー -->
-    <section class="panel px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <!-- ライブラリ操作バー -->
+    <section class="panel px-5 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center gap-3 flex-wrap text-sm">
-        <span>採用中: <strong id="selectedCount">12</strong> / 12</span>
-        <span id="selectedPreview" class="text-xs" style="color: var(--muted);"></span>
+        <span>採用中: <strong id="selectedCount">12</strong> / <strong id="totalCount">12</strong></span>
+        <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none px-2.5 py-1 rounded-lg border bg-slate-50" style="border-color: var(--border);">
+          <input id="onlySelectedFilter" type="checkbox" class="w-3.5 h-3.5 accent-blue-600 rounded" />
+          <span>選択中のみ表示</span>
+        </label>
+        <button id="selectAllBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">すべて採用</button>
+        <button id="clearAllBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">すべて解除</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="selectAllBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">すべて採用</button>
-        <button id="clearAllBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">すべて解除</button>
-        <button id="copyJsonBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background: var(--accent);">JSONをコピー</button>
-        <button id="copyNamesBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">一覧をコピー</button>
+        <button id="tabEmbedBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600">埋込HTML出力</button>
+        <button id="tabSingleBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">単体スニペット</button>
+        <button id="tabJsonBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">設定JSON</button>
+        <button id="copyExportBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">コードをコピー</button>
       </div>
     </section>
 
-    <!-- 12パターンカード一覧 -->
+    <!-- パターンライブラリ一覧 -->
     <main id="patternGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></main>
+
+    <!-- 取り込み用コード出力パネル -->
+    <section class="panel p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="exportTitle" class="text-base font-bold">取り込み用コード出力（選択中サイクルのスタンドアロンHTML）</h2>
+          <p id="exportDesc" class="text-xs" style="color: var(--muted);">
+            別アプリのHTMLにそのまま貼り付けて使える &lt;div id="seamless-loader"&gt; + &lt;script&gt; です（カスタム数式パターンも同梱されます）。
+          </p>
+        </div>
+        <button id="copyExportBtnBottom" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">
+          コピーする
+        </button>
+      </div>
+      <pre id="exportCode" class="code-box"></pre>
+    </section>
   </div>
 
-  <!-- 拡大プレビュー＆個別設定モーダル -->
+  <!-- 新規カスタムパターン作成・編集モーダル -->
+  <div id="builderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px);">
+    <div class="panel w-full max-w-3xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">CUSTOM BUILDER</span>
+          <h2 id="builderTitle" class="text-lg font-bold mt-1">新規カスタムパターン作成</h2>
+          <p class="text-xs" style="color: var(--muted);">テンプレートと数式パラメータを組み合わせて、アプリ再利用用のオリジナルパターンを作成できます。</p>
+        </div>
+        <button id="closeBuilderBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white" style="border-color: var(--border);">閉じる</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span style="color: var(--muted);">表示名</span>
+              <input id="customNameInput" type="text" placeholder="例: リサージュ渦" class="w-full px-3 py-2 rounded-lg border text-sm" style="border-color: var(--border);" />
+            </label>
+            <label class="text-xs space-y-1">
+              <span style="color: var(--muted);">キー名（英数字）</span>
+              <input id="customKeyInput" type="text" placeholder="例: lissajous_v1" class="w-full px-3 py-2 rounded-lg border text-sm font-mono" style="border-color: var(--border);" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span style="color: var(--muted);">数式テンプレート</span>
+              <select id="customFormulaSelect" class="w-full px-3 py-2 rounded-lg border text-sm bg-white" style="border-color: var(--border);">
+                <option value="lissajous">リサージュ（8の字・交差）</option>
+                <option value="spiral">スパイラル（渦巻き呼吸）</option>
+                <option value="breathing">ブリージング（同心円拡大）</option>
+                <option value="bounce_wave">バウンスウェーブ（跳ね波）</option>
+                <option value="pendulum_custom">振り子カスタム（円弧）</option>
+              </select>
+            </label>
+            <label class="text-xs space-y-1">
+              <span style="color: var(--muted);">ドット数</span>
+              <select id="customDotCountSelect" class="w-full px-3 py-2 rounded-lg border text-sm bg-white" style="border-color: var(--border);">
+                <option value="3">3ドット</option>
+                <option value="5" selected>5ドット（標準）</option>
+                <option value="6">6ドット</option>
+                <option value="8">8ドット</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border);">
+              <div class="flex justify-between"><span style="color: var(--muted);">振幅 (amp)</span><span id="cAmpVal" class="font-mono">2.4</span></div>
+              <input id="cAmpInput" type="range" min="0.5" max="4.5" step="0.1" value="2.4" class="w-full" />
+            </div>
+            <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border);">
+              <div class="flex justify-between"><span style="color: var(--muted);">周波数 (freq)</span><span id="cFreqVal" class="font-mono">2.6</span></div>
+              <input id="cFreqInput" type="range" min="0.5" max="6.0" step="0.1" value="2.6" class="w-full" />
+            </div>
+            <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border);">
+              <div class="flex justify-between"><span style="color: var(--muted);">位相差 (spread)</span><span id="cSpreadVal" class="font-mono">0.65</span></div>
+              <input id="cSpreadInput" type="range" min="0.0" max="2.0" step="0.05" value="0.65" class="w-full" />
+            </div>
+            <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border);">
+              <div class="flex justify-between"><span style="color: var(--muted);">回転 (rot)</span><span id="cRotVal" class="font-mono">0.4</span></div>
+              <input id="cRotInput" type="range" min="-3.14" max="3.14" step="0.1" value="0.4" class="w-full" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 flex-wrap text-xs pt-1">
+            <label class="inline-flex items-center gap-2">
+              <span style="color: var(--muted);">色</span>
+              <input id="customColorInput" type="color" value="#8b5cf6" class="color-input" />
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="customRainbowInput" type="checkbox" class="w-4 h-4 accent-pink-500 rounded" />
+              <span>レインボー</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="customSelectedInput" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
+              <span>作成後に採用</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-medium" style="color: var(--muted);">ライブプレビュー</div>
+          <div id="builderStage" class="modal-stage"></div>
+          <textarea id="customDescInput" rows="2" placeholder="メモ・用途（例: 検索中の軽快なループ）" class="w-full px-3 py-2 rounded-lg border text-xs" style="border-color: var(--border);"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t" style="border-color: var(--border);">
+        <button id="cancelBuilderBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium border bg-white" style="border-color: var(--border);">キャンセル</button>
+        <button id="saveBuilderBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700">ライブラリに保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拡大インスペクタモーダル -->
   <div id="inspectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px);">
     <div class="panel w-full max-w-2xl p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -240,34 +442,28 @@
           <h2 id="modalTitle" class="text-lg font-bold mt-1"></h2>
           <p id="modalDesc" class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);"></p>
         </div>
-        <button id="closeModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border" style="border-color: var(--border);">閉じる</button>
+        <button id="closeModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white" style="border-color: var(--border);">閉じる</button>
       </div>
 
-      <div class="modal-stage" id="modalStage"></div>
+      <div id="modalStage" class="modal-stage"></div>
 
-      <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
-        <span>拡大プレビュー（個別設定が即時反映）</span>
-        <span id="modalBlendInfo" class="font-mono"></span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border);">
-          <div class="flex items-center justify-between text-xs">
-            <span style="color: var(--muted);">このパターンの速度</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl border space-y-1.5 text-xs" style="border-color: var(--border);">
+          <div class="flex items-center justify-between">
+            <span style="color: var(--muted);">個別速度</span>
             <div class="flex items-center gap-2">
               <span id="modalSpeedVal" class="font-mono font-semibold">全体</span>
-              <button id="modalSpeedResetBtn" type="button" class="px-2 py-0.5 rounded border text-[11px]" style="border-color: var(--border);">全体戻し</button>
+              <button id="modalSpeedResetBtn" type="button" class="px-2 py-0.5 rounded border text-[11px]" style="border-color: var(--border);">戻す</button>
             </div>
           </div>
           <input id="modalSpeedInput" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" />
         </div>
-
-        <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border);">
-          <div class="flex items-center justify-between text-xs">
-            <span style="color: var(--muted);">このパターンのサイズ</span>
+        <div class="p-3 rounded-xl border space-y-1.5 text-xs" style="border-color: var(--border);">
+          <div class="flex items-center justify-between">
+            <span style="color: var(--muted);">個別サイズ</span>
             <div class="flex items-center gap-2">
               <span id="modalSizeVal" class="font-mono font-semibold">全体</span>
-              <button id="modalSizeResetBtn" type="button" class="px-2 py-0.5 rounded border text-[11px]" style="border-color: var(--border);">全体戻し</button>
+              <button id="modalSizeResetBtn" type="button" class="px-2 py-0.5 rounded border text-[11px]" style="border-color: var(--border);">戻す</button>
             </div>
           </div>
           <input id="modalSizeInput" type="range" min="8" max="26" step="1" value="14" class="w-full" />
@@ -275,21 +471,24 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--border);">
-        <div class="flex items-center gap-3 flex-wrap">
-          <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+        <div class="flex items-center gap-3 flex-wrap text-xs">
+          <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
             <input id="modalSelectCheckbox" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
             <span>採用候補</span>
           </label>
-          <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <span style="color: var(--muted);">色</span>
-            <input id="modalColorInput" type="color" class="pattern-color-input" />
+            <input id="modalColorInput" type="color" class="color-input" />
           </label>
-          <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input id="modalRainbowCheckbox" type="checkbox" class="w-4 h-4 accent-pink-500 rounded" />
             <span>レインボー</span>
           </label>
         </div>
-        <button id="modalCopyKeyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background: var(--accent);">キー名をコピー</button>
+        <div class="flex items-center gap-2">
+          <button id="modalCopySnippetBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700">単体コードコピー</button>
+          <button id="modalCopyKeyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white" style="border-color: var(--border);">キー名コピー</button>
+        </div>
       </div>
     </div>
   </div>
@@ -297,59 +496,48 @@
   <div id="toast" class="toast">コピーしました</div>
 
   <script>
-    const DOT_COUNT = 5;
+    const STORAGE_KEY = "loading_pattern_studio_v1";
+    const DEFAULT_DOT_COUNT = 5;
+    const DEMO_POOL_SIZE = 12;
 
     const PRESET_COLORS = [
-      "#3b82f6",
-      "#06b6d4",
-      "#10b981",
-      "#f59e0b",
-      "#6366f1",
-      "#ec4899",
-      "#8b5cf6",
-      "#ef4444",
-      "#14b8a6",
-      "#f97316",
-      "#a855f7",
-      "#0ea5e9"
+      "#3b82f6", "#06b6d4", "#10b981", "#f59e0b",
+      "#6366f1", "#ec4899", "#8b5cf6", "#ef4444",
+      "#14b8a6", "#f97316", "#a855f7", "#0ea5e9"
     ];
 
-    const PATTERNS = [
-      { key: "wave", name: "ダンスウェーブ", origin: "既存", desc: "サイン波で上下しながらスクワッシュ＆ストレッチする定番の波運動。", selected: true, color: PRESET_COLORS[0], colorMode: "solid", speed: null, size: null },
-      { key: "ring", name: "回転リング", origin: "既存", desc: "等間隔の円周上を滑らかに周回するクラシックなリングローダー。", selected: true, color: PRESET_COLORS[1], colorMode: "solid", speed: null, size: null },
-      { key: "bars", name: "イコライザーバー", origin: "既存", desc: "角丸バーが音楽イコライザーのように位相をずらして伸縮。", selected: true, color: PRESET_COLORS[2], colorMode: "solid", speed: null, size: null },
-      { key: "burst", name: "集合＆拡散", origin: "既存", desc: "中心へ集まりながら回転し、再び外側へ弾けるダイナミックな動き。", selected: true, color: PRESET_COLORS[3], colorMode: "solid", speed: null, size: null },
-      { key: "pendulum", name: "ニュートンのゆりかご", origin: "新規", desc: "共通の支点から吊るされた5珠が密着し、円弧軌道で運動量を伝達。", selected: true, color: PRESET_COLORS[4], colorMode: "solid", speed: null, size: null },
-      { key: "orbit", name: "惑星軌道・楕円周回", origin: "新規", desc: "傾いた楕円軌道を描き、奥行きに合わせてサイズと透明度も変化。", selected: true, color: PRESET_COLORS[5], colorMode: "solid", speed: null, size: null },
-      { key: "dna", name: "二重らせん・交差", origin: "新規", desc: "位相が反転した上下の軌跡が交差し、螺旋状の奥行きを演出。", selected: true, color: PRESET_COLORS[6], colorMode: "solid", speed: null, size: null },
-      { key: "bounce", name: "バウンド・跳ね上がり", origin: "新規", desc: "着地時に潰れて反発する、弾性感のある連続ジャンプ。", selected: true, color: PRESET_COLORS[7], colorMode: "solid", speed: null, size: null },
-      { key: "morph", name: "角丸↔正方形↔円モーフィング", origin: "新規", desc: "円形・角丸・正方形の間を滑らかに変形しながら整列・回転。", selected: true, color: PRESET_COLORS[8], colorMode: "solid", speed: null, size: null },
-      { key: "trail", name: "追従トレイル・列行進", origin: "新規", desc: "先頭の軌道に後続ドットが時間差で追従するリボンのような行進。", selected: true, color: PRESET_COLORS[9], colorMode: "solid", speed: null, size: null },
-      { key: "accordion", name: "アコーディオン伸縮", origin: "新規", desc: "水平間隔が呼吸するように開閉し、中心へ寄ったり広がったりする。", selected: true, color: PRESET_COLORS[10], colorMode: "solid", speed: null, size: null },
-      { key: "ripple", name: "中心からの波紋・拡縮", origin: "新規", desc: "中心と周囲のドットが波紋状に拡大・縮小し、静謐な余韻を残す。", selected: true, color: PRESET_COLORS[11], colorMode: "solid", speed: null, size: null }
+    const BUILTIN_PATTERNS = [
+      { key: "wave", name: "ダンスウェーブ", origin: "builtin", desc: "サイン波で上下しながらスクワッシュ＆ストレッチする定番の波運動。", selected: true, color: PRESET_COLORS[0], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "ring", name: "回転リング", origin: "builtin", desc: "等間隔の円周上を滑らかに周回するクラシックなリングローダー。", selected: true, color: PRESET_COLORS[1], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "bars", name: "イコライザーバー", origin: "builtin", desc: "角丸バーが音楽イコライザーのように位相をずらして伸縮。", selected: true, color: PRESET_COLORS[2], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "burst", name: "集合＆拡散", origin: "builtin", desc: "中心へ集まりながら回転し、再び外側へ弾けるダイナミックな動き。", selected: true, color: PRESET_COLORS[3], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "pendulum", name: "ニュートンのゆりかご", origin: "builtin", desc: "共通の支点から吊るされた5珠が密着し、円弧軌道で運動量を伝達。", selected: true, color: PRESET_COLORS[4], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "orbit", name: "惑星軌道・楕円周回", origin: "builtin", desc: "傾いた楕円軌道を描き、奥行きに合わせてサイズと透明度も変化。", selected: true, color: PRESET_COLORS[5], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "dna", name: "二重らせん・交差", origin: "builtin", desc: "位相が反転した上下の軌跡が交差し、螺旋状の奥行きを演出。", selected: true, color: PRESET_COLORS[6], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "bounce", name: "バウンド・跳ね上がり", origin: "builtin", desc: "着地時に潰れて反発する、弾性感のある連続ジャンプ。", selected: true, color: PRESET_COLORS[7], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "morph", name: "角丸↔正方形↔円モーフィング", origin: "builtin", desc: "円形・角丸・正方形の間を滑らかに変形しながら整列・回転。", selected: true, color: PRESET_COLORS[8], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "trail", name: "追従トレイル・列行進", origin: "builtin", desc: "先頭の軌道に後続ドットが時間差で追従するリボンのような行進。", selected: true, color: PRESET_COLORS[9], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "accordion", name: "アコーディオン伸縮", origin: "builtin", desc: "水平間隔が呼吸するように開閉し、中心へ寄ったり広がったりする。", selected: true, color: PRESET_COLORS[10], colorMode: "solid", speed: null, size: null, dotCount: 5 },
+      { key: "ripple", name: "中心からの波紋・拡縮", origin: "builtin", desc: "中心と周囲のドットが波紋状に拡大・縮小し、静謐な余韻を残す。", selected: true, color: PRESET_COLORS[11], colorMode: "solid", speed: null, size: null, dotCount: 5 }
     ];
 
     const state = {
       color: "#3b82f6",
       size: 14,
       speed: 1.0,
-      playing: true,
-      dark: false,
-      seamlessColor: true,
+      stepDuration: 3.0,
+      blendDuration: 0.8,
       colorCycleSeconds: 6.0,
-      modalKey: null
+      seamlessColor: true,
+      onlySelected: false,
+      demoPlaying: true,
+      demoDark: false,
+      exportTab: "embed",
+      modalKey: null,
+      editingCustomKey: null,
+      patterns: [],
+      cycleOrder: []
     };
-
-    const errorBanner = document.getElementById("errorBanner");
-    const errorMessage = document.getElementById("errorMessage");
-    function showError(msg) {
-      if (!errorBanner || !errorMessage) return;
-      errorMessage.textContent = `描画エラー: ${msg}`;
-      errorBanner.classList.remove("hidden");
-    }
-    document.getElementById("dismissErrorBtn")?.addEventListener("click", () => {
-      errorBanner.classList.add("hidden");
-    });
 
     function clamp01(v) {
       return Math.max(0, Math.min(1, v));
@@ -367,11 +555,7 @@
 
     function hexToRgb01(hex) {
       const h = normalizeHex(hex);
-      return [
-        parseInt(h.slice(1, 3), 16) / 255,
-        parseInt(h.slice(3, 5), 16) / 255,
-        parseInt(h.slice(5, 7), 16) / 255
-      ];
+      return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
     }
 
     function srgbToLinear(c) {
@@ -384,18 +568,11 @@
     }
 
     function rgb01ToOklab(r, g, b) {
-      const lr = srgbToLinear(r);
-      const lg = srgbToLinear(g);
-      const lb = srgbToLinear(b);
-
+      const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
       const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
       const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
       const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
-
-      const l_ = Math.cbrt(l);
-      const m_ = Math.cbrt(m);
-      const s_ = Math.cbrt(s);
-
+      const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
       return [
         0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
         1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
@@ -407,25 +584,16 @@
       const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
       const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
       const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
-
-      const l = l_ * l_ * l_;
-      const m = m_ * m_ * m_;
-      const s = s_ * s_ * s_;
-
+      const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
       const lr = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
       const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
       const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
-
-      const r = Math.round(linearToSrgb(lr) * 255);
-      const g = Math.round(linearToSrgb(lg) * 255);
-      const bl = Math.round(linearToSrgb(lb) * 255);
-      return `rgb(${r}, ${g}, ${bl})`;
+      return `rgb(${Math.round(linearToSrgb(lr) * 255)}, ${Math.round(linearToSrgb(lg) * 255)}, ${Math.round(linearToSrgb(lb) * 255)})`;
     }
 
     function hslToHex(h, s, l) {
       const hue = ((h % 360) + 360) % 360;
-      const sat = clamp01(s);
-      const lig = clamp01(l);
+      const sat = clamp01(s), lig = clamp01(l);
       const c = (1 - Math.abs(2 * lig - 1)) * sat;
       const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
       const m = lig - c / 2;
@@ -447,47 +615,102 @@
       const [LA, aA, bALab] = rgb01ToOklab(rA, gA, bA);
       const [LB, aB, bBLab] = rgb01ToOklab(rB, gB, bB);
       return oklabToCssRgb(
-        LA + (LB - LA) * k,
+        clamp01(LA + (LB - LA) * k),
         aA + (aB - aA) * k,
         bALab + (bBLab - bALab) * k
       );
     }
 
-    function getSeamlessPatternColor(patternIndex, colorTime, dotIndex) {
-      const p = PATTERNS[patternIndex] || PATTERNS[0];
-      const cycle = Math.max(1.0, state.colorCycleSeconds);
-      if (p.colorMode === "rainbow") {
-        const hueA = (colorTime / cycle) * 360 + dotIndex * 22 + patternIndex * 18;
-        const hueB = hueA + 36;
-        const hexA = hslToHex(hueA, 0.85, 0.56);
-        const hexB = hslToHex(hueB, 0.85, 0.56);
-        const frac = (colorTime / cycle) % 1;
-        return {
-          cssColor: state.seamlessColor ? blendOklabHex(hexA, hexB, frac) : hexA,
-          nextHex: hexB,
-          blend: frac,
-          isRainbow: true
-        };
-      }
+    function parseCssColorToHex(css) {
+      if (typeof css !== "string") return "#3b82f6";
+      const s = css.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+      const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+      if (!m) return "#3b82f6";
+      const toHex = (n) => Math.round(clamp01(Number(n) / 255) * 255).toString(16).padStart(2, "0");
+      return `#${toHex(m[1])}${toHex(m[2])}${toHex(m[3])}`;
+    }
 
-      const curHex = normalizeHex(p.color);
-      if (!state.seamlessColor) {
-        return { cssColor: curHex, nextHex: curHex, blend: 0, isRainbow: false };
-      }
+    function easeInOutCubic(t) {
+      const x = clamp01(t);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
 
-      const totalPos = colorTime / cycle;
-      const idxA = ((Math.floor(totalPos) + patternIndex) % PATTERNS.length + PATTERNS.length) % PATTERNS.length;
-      const idxB = (idxA + 1) % PATTERNS.length;
-      const frac = totalPos - Math.floor(totalPos);
-      const smooth = frac * frac * (3 - 2 * frac);
-      const hexA = normalizeHex(PATTERNS[idxA].color);
-      const hexB = normalizeHex(PATTERNS[idxB].color);
-      return {
-        cssColor: blendOklabHex(hexA, hexB, smooth),
-        nextHex: hexB,
-        blend: smooth,
-        isRainbow: false
-      };
+    function lerp(a, b, t) {
+      const x = Number.isFinite(a) ? a : 0;
+      const y = Number.isFinite(b) ? b : 0;
+      return x + (y - x) * clamp01(t);
+    }
+
+    function clampRadiusPx(r, w, h) {
+      const maxR = Math.max(0, Math.min(w, h) * 0.5);
+      const val = Number.isFinite(r) ? r : maxR;
+      return Math.max(0, Math.min(maxR, val));
+    }
+
+    function easeInOutCubic(t) {
+      const x = clamp01(t);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          color: state.color,
+          size: state.size,
+          speed: state.speed,
+          stepDuration: state.stepDuration,
+          blendDuration: state.blendDuration,
+          colorCycleSeconds: state.colorCycleSeconds,
+          seamlessColor: state.seamlessColor,
+          patterns: state.patterns,
+          cycleOrder: state.cycleOrder
+        }));
+      } catch {
+        // storage quota / private mode fallback
+      }
+    }
+
+    function loadFromStorage() {
+      const defaults = BUILTIN_PATTERNS.map((p) => ({ ...p }));
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.patterns = defaults;
+          state.cycleOrder = defaults.map((p) => p.key);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed.color) state.color = normalizeHex(parsed.color);
+        if (typeof parsed.size === "number") state.size = parsed.size;
+        if (typeof parsed.speed === "number") state.speed = parsed.speed;
+        if (typeof parsed.stepDuration === "number") state.stepDuration = parsed.stepDuration;
+        if (typeof parsed.blendDuration === "number") state.blendDuration = parsed.blendDuration;
+        if (typeof parsed.colorCycleSeconds === "number") state.colorCycleSeconds = parsed.colorCycleSeconds;
+        if (typeof parsed.seamlessColor === "boolean") state.seamlessColor = parsed.seamlessColor;
+
+        const savedPatterns = Array.isArray(parsed.patterns) ? parsed.patterns : [];
+        const map = new Map();
+        defaults.forEach((d) => map.set(d.key, d));
+        savedPatterns.forEach((sp) => {
+          if (!sp || !sp.key) return;
+          if (map.has(sp.key)) {
+            map.set(sp.key, { ...map.get(sp.key), ...sp, origin: "builtin" });
+          } else if (sp.origin === "custom" || sp.formula) {
+            map.set(sp.key, { ...sp, origin: "custom", dotCount: sp.dotCount || 5 });
+          }
+        });
+        state.patterns = Array.from(map.values());
+        const validKeys = new Set(state.patterns.map((p) => p.key));
+        const savedOrder = Array.isArray(parsed.cycleOrder) ? parsed.cycleOrder.filter((k) => validKeys.has(k)) : [];
+        state.patterns.forEach((p) => {
+          if (!savedOrder.includes(p.key)) savedOrder.push(p.key);
+        });
+        state.cycleOrder = savedOrder;
+      } catch {
+        state.patterns = defaults;
+        state.cycleOrder = defaults.map((p) => p.key);
+      }
     }
 
     function getEffectiveSpeed(p) {
@@ -498,11 +721,80 @@
       return typeof p.size === "number" && Number.isFinite(p.size) ? p.size : state.size;
     }
 
-    function getDotTarget(key, i, phase, baseSize) {
-      const mid = (DOT_COUNT - 1) / 2;
+    function getSelectedOrderedPatterns() {
+      const byKey = new Map(state.patterns.map((p) => [p.key, p]));
+      const ordered = [];
+      state.cycleOrder.forEach((k) => {
+        const p = byKey.get(k);
+        if (p && p.selected) ordered.push(p);
+      });
+      state.patterns.forEach((p) => {
+        if (p.selected && !ordered.some((o) => o.key === p.key)) ordered.push(p);
+      });
+      return ordered;
+    }
+
+    function getCustomTarget(formula, params, i, count, phase, baseSize) {
+      const amp = params?.amp ?? 2.4;
+      const freq = params?.freq ?? 2.6;
+      const spread = params?.spread ?? 0.65;
+      const rot = params?.rot ?? 0.4;
+      const mid = (count - 1) / 2;
       const offset = i - mid;
 
-      switch (key) {
+      let x = 0, y = 0, w = baseSize, h = baseSize, r = 999, opacity = 1;
+      if (formula === "lissajous") {
+        const t = phase * freq * 0.7 + i * spread;
+        x = Math.sin(t) * baseSize * amp;
+        y = Math.sin(t * 2 + rot) * baseSize * (amp * 0.52);
+        opacity = 0.65 + 0.35 * Math.cos(t);
+      } else if (formula === "spiral") {
+        const pulse = 0.45 + 0.65 * (0.5 + 0.5 * Math.sin(phase * freq * 0.65));
+        const a = phase * freq * 0.9 + (i / Math.max(1, count)) * Math.PI * 2 + rot;
+        const rad = baseSize * amp * pulse * (0.45 + (i / Math.max(1, count)) * 0.65);
+        x = Math.cos(a) * rad;
+        y = Math.sin(a) * rad;
+        w = h = baseSize * (0.75 + pulse * 0.3);
+      } else if (formula === "breathing") {
+        const a = (i / Math.max(1, count)) * Math.PI * 2 + phase * rot * 0.6;
+        const rad = baseSize * (0.5 + (0.5 + 0.5 * Math.sin(phase * freq - i * spread)) * amp);
+        x = Math.cos(a) * rad;
+        y = Math.sin(a) * rad;
+        w = h = baseSize * (0.7 + 0.45 * Math.cos(phase * freq - i * spread));
+      } else if (formula === "bounce_wave") {
+        const t = (phase * freq * 0.55 + i * spread * 0.25) % 1;
+        const arc = Math.abs(Math.sin(t * Math.PI));
+        x = offset * baseSize * (1.2 + amp * 0.22);
+        y = (0.5 - arc) * baseSize * amp;
+        const sq = arc < 0.14 ? 1.28 - arc * 1.8 : 0.95;
+        w = baseSize * sq;
+        h = baseSize / sq;
+      } else {
+        const d = baseSize * 1.02;
+        const L = baseSize * (3.6 + amp * 0.35);
+        const maxAngle = 0.25 + spread * 0.45;
+        const c = (phase * freq * 0.45) % 2;
+        let angle = 0;
+        if (c < 1 && i === 0) angle = -maxAngle * Math.sin(c * Math.PI);
+        if (c >= 1 && i === count - 1) angle = maxAngle * Math.sin((c - 1) * Math.PI);
+        const pivotY = -L * 0.62;
+        x = offset * d + Math.sin(angle) * L;
+        y = pivotY + Math.cos(angle) * L;
+        w = h = d;
+      }
+      return { x, y, w, h, r, opacity };
+    }
+
+    function getDotTarget(pattern, i, phase, baseSize) {
+      const count = pattern.dotCount || DEFAULT_DOT_COUNT;
+      const mid = (count - 1) / 2;
+      const offset = i - mid;
+
+      if (pattern.origin === "custom") {
+        return getCustomTarget(pattern.formula || "lissajous", pattern.params, i, count, phase, baseSize);
+      }
+
+      switch (pattern.key) {
         case "wave": {
           const y = Math.sin(phase * 4.2 + i * 0.7) * (baseSize * 1.45);
           const q = 1 + Math.cos(phase * 4.2 + i * 0.7) * 0.16;
@@ -510,7 +802,7 @@
         }
         case "ring": {
           const rad = baseSize * 2.35;
-          const a = phase * 2.6 + (i / DOT_COUNT) * Math.PI * 2;
+          const a = phase * 2.6 + (i / count) * Math.PI * 2;
           return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, w: baseSize, h: baseSize, r: 999, opacity: 1 };
         }
         case "bars": {
@@ -520,84 +812,60 @@
         case "burst": {
           const p = 0.5 + 0.5 * Math.sin(phase * 2.9);
           const rad = baseSize * (0.35 + p * 2.45);
-          const a = phase * 1.6 + (i / DOT_COUNT) * Math.PI * 2;
+          const a = phase * 1.6 + (i / count) * Math.PI * 2;
           const d = baseSize * (0.82 + p * 0.38);
           return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, w: d, h: d, r: 999, opacity: 1 };
         }
         case "pendulum": {
-          // 共通支点から吊るされた密着5珠（運動量保存で円弧を描く）
           const d = baseSize * 1.02;
           const L = baseSize * 4.4;
           const maxAngle = 0.58;
           const cycle = (phase * 1.45) % 2;
-          let leftAngle = 0;
-          let rightAngle = 0;
-          if (cycle < 1) {
-            const s = Math.sin(cycle * Math.PI);
-            leftAngle = -maxAngle * s;
-          } else {
-            const s = Math.sin((cycle - 1) * Math.PI);
-            rightAngle = maxAngle * s;
-          }
+          let leftAngle = 0, rightAngle = 0;
+          if (cycle < 1) leftAngle = -maxAngle * Math.sin(cycle * Math.PI);
+          else rightAngle = maxAngle * Math.sin((cycle - 1) * Math.PI);
           const pivotY = -L * 0.62;
           let angle = 0;
           if (i === 0) angle = leftAngle;
-          else if (i === DOT_COUNT - 1) angle = rightAngle;
-          const baseX = offset * d;
-          const x = baseX + Math.sin(angle) * L;
-          const y = pivotY + Math.cos(angle) * L;
-          return { x, y, w: d, h: d, r: 999, opacity: 1 };
+          else if (i === count - 1) angle = rightAngle;
+          return { x: offset * d + Math.sin(angle) * L, y: pivotY + Math.cos(angle) * L, w: d, h: d, r: 999, opacity: 1 };
         }
         case "orbit": {
-          const a = phase * 2.2 + (i / DOT_COUNT) * Math.PI * 2;
-          const rx = baseSize * 3.1;
-          const ry = baseSize * 1.25;
-          const tilt = -0.32;
-          const ox = Math.cos(a) * rx;
-          const oy = Math.sin(a) * ry;
-          const x = ox * Math.cos(tilt) - oy * Math.sin(tilt);
-          const y = ox * Math.sin(tilt) + oy * Math.cos(tilt);
+          const a = phase * 2.2 + (i / count) * Math.PI * 2;
+          const rx = baseSize * 3.1, ry = baseSize * 1.25, tilt = -0.32;
+          const ox = Math.cos(a) * rx, oy = Math.sin(a) * ry;
           const depth = 0.5 + 0.5 * Math.sin(a);
           const d = baseSize * (0.68 + depth * 0.52);
-          return { x, y, w: d, h: d, r: 999, opacity: 0.45 + depth * 0.55 };
+          return { x: ox * Math.cos(tilt) - oy * Math.sin(tilt), y: ox * Math.sin(tilt) + oy * Math.cos(tilt), w: d, h: d, r: 999, opacity: 0.45 + depth * 0.55 };
         }
         case "dna": {
-          const x = offset * baseSize * 1.75;
           const strand = i % 2 === 0 ? 1 : -1;
           const y = Math.sin(phase * 3.2 + i * 0.65) * baseSize * 1.85 * strand;
           const depth = 0.5 + 0.5 * Math.cos(phase * 3.2 + i * 0.65);
           const d = baseSize * (0.72 + depth * 0.42);
-          return { x, y, w: d, h: d, r: 999, opacity: 0.5 + depth * 0.5 };
+          return { x: offset * baseSize * 1.75, y, w: d, h: d, r: 999, opacity: 0.5 + depth * 0.5 };
         }
         case "bounce": {
           const t = (phase * 1.85 + i * 0.16) % 1;
           const arc = Math.abs(Math.sin(t * Math.PI));
-          const y = (0.5 - arc) * baseSize * 3.1;
           const squash = arc < 0.12 ? 1.32 - arc * 2.2 : 0.92 + arc * 0.1;
-          return { x: offset * baseSize * 1.75, y, w: baseSize * squash, h: baseSize / squash, r: 999, opacity: 1 };
+          return { x: offset * baseSize * 1.75, y: (0.5 - arc) * baseSize * 3.1, w: baseSize * squash, h: baseSize / squash, r: 999, opacity: 1 };
         }
         case "morph": {
           const m = 0.5 + 0.5 * Math.sin(phase * 2.1);
           const r = baseSize * (0.12 + m * 0.48);
           const rot = phase * 0.9;
           const baseX = offset * baseSize * 1.7;
-          const x = baseX * Math.cos(rot);
-          const y = baseX * Math.sin(rot) * 0.35;
-          return { x, y, w: baseSize * 1.15, h: baseSize * 1.15, r, opacity: 1 };
+          return { x: baseX * Math.cos(rot), y: baseX * Math.sin(rot) * 0.35, w: baseSize * 1.15, h: baseSize * 1.15, r, opacity: 1 };
         }
         case "trail": {
-          const lag = i * 0.24;
-          const t = phase * 2.4 - lag;
-          const x = Math.sin(t) * baseSize * 2.7;
-          const y = Math.sin(t * 2) * baseSize * 1.25;
+          const t = phase * 2.4 - i * 0.24;
           const scale = 1 - i * 0.1;
-          return { x, y, w: baseSize * scale, h: baseSize * scale, r: 999, opacity: 1 - i * 0.13 };
+          return { x: Math.sin(t) * baseSize * 2.7, y: Math.sin(t * 2) * baseSize * 1.25, w: baseSize * scale, h: baseSize * scale, r: 999, opacity: 1 - i * 0.13 };
         }
         case "accordion": {
           const open = 0.45 + 0.75 * (0.5 + 0.5 * Math.sin(phase * 2.6));
-          const x = offset * baseSize * 1.85 * open;
-          const y = Math.sin(phase * 2.6 + i * 0.5) * baseSize * 0.35;
-          return { x, y, w: baseSize * (0.75 + open * 0.3), h: baseSize * (1.25 - open * 0.25), r: baseSize * 0.4, opacity: 1 };
+          return { x: offset * baseSize * 1.85 * open, y: Math.sin(phase * 2.6 + i * 0.5) * baseSize * 0.35, w: baseSize * (0.75 + open * 0.3), h: baseSize * (1.25 - open * 0.25), r: baseSize * 0.4, opacity: 1 };
         }
         case "ripple":
         default: {
@@ -607,6 +875,34 @@
           return { x: offset * baseSize * 1.75, y: 0, w: d, h: d, r: 999, opacity: 0.5 + pulse * 0.5 };
         }
       }
+    }
+
+    function getPatternColor(pattern, patternIdx, colorTime, dotIndex, nextPattern = null, blend = 0) {
+      const cycle = Math.max(1.0, state.colorCycleSeconds);
+      const resolveSingle = (p, idx) => {
+        if (p.colorMode === "rainbow") {
+          const hueA = (colorTime / cycle) * 360 + dotIndex * 22 + idx * 18;
+          const hexA = hslToHex(hueA, 0.85, 0.56);
+          const hexB = hslToHex(hueA + 36, 0.85, 0.56);
+          return state.seamlessColor ? blendOklabHex(hexA, hexB, (colorTime / cycle) % 1) : hexA;
+        }
+        return normalizeHex(p.color);
+      };
+
+      const colA = resolveSingle(pattern, patternIdx);
+      if (!nextPattern || blend <= 0 || !state.seamlessColor) {
+        return { cssColor: colA, nextHex: normalizeHex(nextPattern ? nextPattern.color : pattern.color) };
+      }
+      const colB = resolveSingle(nextPattern, patternIdx + 1);
+      const toHex = (css) => {
+        if (css.startsWith("#")) return css;
+        const m = css.match(/\d+/g);
+        if (!m || m.length < 3) return "#3b82f6";
+        return "#" + m.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+      };
+      const hexA = toHex(colA);
+      const hexB = toHex(colB);
+      return { cssColor: blendOklabHex(hexA, hexB, blend), nextHex: hexB };
     }
 
     function applyDotStyle(el, target, cssColor) {
@@ -619,290 +915,13 @@
       el.style.transform = `translate(calc(-50% + ${target.x}px), calc(-50% + ${target.y}px))`;
     }
 
+    // UI参照
     const patternGrid = document.getElementById("patternGrid");
-    const dotRegistry = [];
-
-    function updateSummaryBar() {
-      const selected = PATTERNS.filter((p) => p.selected);
-      document.getElementById("selectedCount").textContent = String(selected.length);
-      document.getElementById("selectedPreview").textContent = selected.map((p) => p.name).join(" / ");
-    }
-
-    function renderCards() {
-      patternGrid.innerHTML = "";
-      dotRegistry.length = 0;
-
-      PATTERNS.forEach((p, idx) => {
-        const card = document.createElement("article");
-        card.className = `pattern-card p-4 flex flex-col gap-3 cursor-pointer ${p.selected ? "selected" : ""}`;
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">${idx + 1}. ${p.key}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded border" style="border-color: var(--border); color: var(--muted);">${p.origin}</span>
-              </div>
-              <h3 class="text-sm font-bold mt-1.5">${p.name}</h3>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <input type="color" class="pattern-color-input" value="${p.color}" title="このパターンの色" />
-              <button type="button" class="inspect-btn px-2 py-1 rounded-lg text-[11px] font-medium border" style="border-color: var(--border);">拡大</button>
-            </div>
-          </div>
-
-          <div class="preview-stage"></div>
-          <p class="text-xs leading-relaxed" style="color: var(--muted);">${p.desc}</p>
-
-          <div class="rounded-xl border px-3 py-2 space-y-1.5 text-[11px]" style="border-color: var(--border);">
-            <div class="flex items-center justify-between gap-2">
-              <span style="color: var(--muted);">速度</span>
-              <div class="flex items-center gap-1.5 flex-1 max-w-[175px]">
-                <input type="range" class="per-speed-input flex-1" min="0.4" max="2.5" step="0.1" value="${getEffectiveSpeed(p).toFixed(1)}" />
-                <span class="per-speed-val font-mono font-semibold w-11 text-right">${p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`}</span>
-                <button type="button" class="per-speed-reset px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border); color: var(--muted);">戻す</button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span style="color: var(--muted);">サイズ</span>
-              <div class="flex items-center gap-1.5 flex-1 max-w-[175px]">
-                <input type="range" class="per-size-input flex-1" min="8" max="26" step="1" value="${getEffectiveSize(p)}" />
-                <span class="per-size-val font-mono font-semibold w-11 text-right">${p.size == null ? "全体" : `${p.size}px`}</span>
-                <button type="button" class="per-size-reset px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border); color: var(--muted);">戻す</button>
-              </div>
-            </div>
-          </div>
-
-          <label class="rainbow-wrap flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs cursor-pointer select-none" style="border-color: var(--border);">
-            <span class="flex items-center gap-2 font-medium" style="color: var(--muted);">
-              <input type="checkbox" class="rainbow-checkbox w-3.5 h-3.5 accent-pink-500 rounded" ${p.colorMode === "rainbow" ? "checked" : ""} />
-              <span>レインボー（変色）</span>
-            </span>
-            <span class="rainbow-badge font-mono text-[10px]" style="color: ${p.colorMode === "rainbow" ? "#ec4899" : "var(--muted)"};">${p.colorMode === "rainbow" ? "ON" : "単色"}</span>
-          </label>
-
-          <label class="select-label flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer select-none" style="border-color: var(--border); background: ${p.selected ? "var(--accent-soft)" : "transparent"};">
-            <span class="flex items-center gap-2">
-              <input type="checkbox" class="candidate-checkbox w-4 h-4 accent-blue-600 rounded" ${p.selected ? "checked" : ""} />
-              <span>採用候補にする</span>
-            </span>
-            <span class="status-text" style="color: ${p.selected ? "var(--accent)" : "var(--muted)"};">${p.selected ? "採用中" : "未選択"}</span>
-          </label>
-        `;
-
-        const stage = card.querySelector(".preview-stage");
-        const dots = [];
-        for (let d = 0; d < DOT_COUNT; d++) {
-          const el = document.createElement("div");
-          el.className = "dot";
-          stage.appendChild(el);
-          dots.push(el);
-        }
-
-        const colorPicker = card.querySelector(".pattern-color-input");
-        const inspectBtn = card.querySelector(".inspect-btn");
-        const speedInput = card.querySelector(".per-speed-input");
-        const speedVal = card.querySelector(".per-speed-val");
-        const speedReset = card.querySelector(".per-speed-reset");
-        const sizeInput = card.querySelector(".per-size-input");
-        const sizeVal = card.querySelector(".per-size-val");
-        const sizeReset = card.querySelector(".per-size-reset");
-        const rainbowWrap = card.querySelector(".rainbow-wrap");
-        const rainbowCheckbox = card.querySelector(".rainbow-checkbox");
-        const rainbowBadge = card.querySelector(".rainbow-badge");
-        const selectLabel = card.querySelector(".select-label");
-        const checkbox = card.querySelector(".candidate-checkbox");
-        const statusText = card.querySelector(".status-text");
-
-        const toggleSelection = (checked) => {
-          p.selected = Boolean(checked);
-          checkbox.checked = p.selected;
-          card.classList.toggle("selected", p.selected);
-          selectLabel.style.backgroundColor = p.selected ? "var(--accent-soft)" : "transparent";
-          statusText.textContent = p.selected ? "採用中" : "未選択";
-          statusText.style.color = p.selected ? "var(--accent)" : "var(--muted)";
-          updateSummaryBar();
-          if (state.modalKey === p.key) {
-            document.getElementById("modalSelectCheckbox").checked = p.selected;
-          }
-        };
-
-        const setColor = (hex) => {
-          p.color = normalizeHex(hex);
-          colorPicker.value = p.color;
-          if (state.modalKey === p.key) {
-            document.getElementById("modalColorInput").value = p.color;
-          }
-        };
-
-        const setColorMode = (mode) => {
-          p.colorMode = mode === "rainbow" ? "rainbow" : "solid";
-          const isRainbow = p.colorMode === "rainbow";
-          rainbowCheckbox.checked = isRainbow;
-          rainbowBadge.textContent = isRainbow ? "ON" : "単色";
-          rainbowBadge.style.color = isRainbow ? "#ec4899" : "var(--muted)";
-          if (state.modalKey === p.key) {
-            document.getElementById("modalRainbowCheckbox").checked = isRainbow;
-          }
-        };
-
-        const setSpeed = (val) => {
-          if (val === null || val === undefined) {
-            p.speed = null;
-            speedInput.value = state.speed.toFixed(1);
-            speedVal.textContent = "全体";
-          } else {
-            p.speed = Math.max(0.4, Math.min(2.5, Number(val) || 1.0));
-            speedInput.value = p.speed.toFixed(1);
-            speedVal.textContent = `${p.speed.toFixed(1)}x`;
-          }
-          if (state.modalKey === p.key) syncModalControls(p);
-        };
-
-        const setSize = (val) => {
-          if (val === null || val === undefined) {
-            p.size = null;
-            sizeInput.value = String(state.size);
-            sizeVal.textContent = "全体";
-          } else {
-            p.size = Math.max(8, Math.min(26, Math.round(Number(val) || 14)));
-            sizeInput.value = String(p.size);
-            sizeVal.textContent = `${p.size}px`;
-          }
-          if (state.modalKey === p.key) syncModalControls(p);
-        };
-
-        colorPicker.addEventListener("click", (e) => e.stopPropagation());
-        colorPicker.addEventListener("input", (e) => {
-          setColor(e.target.value);
-          setColorMode("solid");
-        });
-
-        inspectBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openModal(p.key);
-        });
-
-        speedInput.addEventListener("click", (e) => e.stopPropagation());
-        speedInput.addEventListener("input", (e) => setSpeed(Number(e.target.value)));
-        speedReset.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setSpeed(null);
-        });
-
-        sizeInput.addEventListener("click", (e) => e.stopPropagation());
-        sizeInput.addEventListener("input", (e) => setSize(Number(e.target.value)));
-        sizeReset.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setSize(null);
-        });
-
-        rainbowWrap.addEventListener("click", (e) => e.stopPropagation());
-        rainbowCheckbox.addEventListener("change", (e) => setColorMode(e.target.checked ? "rainbow" : "solid"));
-
-        selectLabel.addEventListener("click", (e) => e.stopPropagation());
-        checkbox.addEventListener("change", (e) => toggleSelection(e.target.checked));
-
-        card.addEventListener("click", () => openModal(p.key));
-
-        dotRegistry.push({
-          key: p.key,
-          dots,
-          phase: 0,
-          toggleSelection,
-          setColor,
-          setColorMode,
-          setSpeed,
-          setSize
-        });
-        patternGrid.appendChild(card);
-      });
-
-      updateSummaryBar();
-    }
-
-    // モーダル制御
-    const modalStage = document.getElementById("modalStage");
-    const modalDots = [];
-    for (let d = 0; d < DOT_COUNT; d++) {
-      const el = document.createElement("div");
-      el.className = "dot";
-      modalStage.appendChild(el);
-      modalDots.push(el);
-    }
-
-    function syncModalControls(p) {
-      document.getElementById("modalSpeedInput").value = getEffectiveSpeed(p).toFixed(1);
-      document.getElementById("modalSpeedVal").textContent = p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`;
-      document.getElementById("modalSizeInput").value = String(getEffectiveSize(p));
-      document.getElementById("modalSizeVal").textContent = p.size == null ? "全体" : `${p.size}px`;
-    }
-
-    const inspectModal = document.getElementById("inspectModal");
-    function openModal(key) {
-      const p = PATTERNS.find((item) => item.key === key);
-      if (!p) return;
-      state.modalKey = key;
-      document.getElementById("modalBadge").textContent = p.key;
-      document.getElementById("modalOrigin").textContent = p.origin === "既存" ? "既存パターン" : "新規追加候補";
-      document.getElementById("modalTitle").textContent = p.name;
-      document.getElementById("modalDesc").textContent = p.desc;
-      document.getElementById("modalSelectCheckbox").checked = p.selected;
-      document.getElementById("modalColorInput").value = normalizeHex(p.color);
-      document.getElementById("modalRainbowCheckbox").checked = p.colorMode === "rainbow";
-      syncModalControls(p);
-      inspectModal.classList.remove("hidden");
-      inspectModal.classList.add("flex");
-    }
-
-    function closeModal() {
-      state.modalKey = null;
-      inspectModal.classList.add("hidden");
-      inspectModal.classList.remove("flex");
-    }
-
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-    inspectModal.addEventListener("click", (e) => {
-      if (e.target === inspectModal) closeModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.modalKey) closeModal();
-    });
-
-    document.getElementById("modalSelectCheckbox").addEventListener("change", (e) => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) entry.toggleSelection(e.target.checked);
-    });
-    document.getElementById("modalColorInput").addEventListener("input", (e) => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) {
-        entry.setColor(e.target.value);
-        entry.setColorMode("solid");
-      }
-    });
-    document.getElementById("modalRainbowCheckbox").addEventListener("change", (e) => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) entry.setColorMode(e.target.checked ? "rainbow" : "solid");
-    });
-    document.getElementById("modalSpeedInput").addEventListener("input", (e) => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) entry.setSpeed(Number(e.target.value));
-    });
-    document.getElementById("modalSpeedResetBtn").addEventListener("click", () => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) entry.setSpeed(null);
-    });
-    document.getElementById("modalSizeInput").addEventListener("input", (e) => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) entry.setSize(Number(e.target.value));
-    });
-    document.getElementById("modalSizeResetBtn").addEventListener("click", () => {
-      const entry = dotRegistry.find((r) => r.key === state.modalKey);
-      if (entry) entry.setSize(null);
-    });
-
-    // コピー＆トースト
+    const cycleQueueList = document.getElementById("cycleQueueList");
+    const exportCodeEl = document.getElementById("exportCode");
     const toast = document.getElementById("toast");
     let toastTimer = null;
+
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add("show");
@@ -925,205 +944,902 @@
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg);
-      } catch {
-        showToast("コピーに失敗しました");
-      }
+      try { document.execCommand("copy"); showToast(successMsg); } catch { showToast("コピーに失敗しました"); }
       document.body.removeChild(ta);
     }
 
-    document.getElementById("modalCopyKeyBtn").addEventListener("click", () => {
-      if (!state.modalKey) return;
-      copyText(state.modalKey, `キー名 "${state.modalKey}" をコピーしました`);
-    });
+    const cardRegistry = new Map();
 
-    document.getElementById("copyJsonBtn").addEventListener("click", () => {
-      const selected = PATTERNS.filter((p) => p.selected).map((p) => ({
-        type: p.key,
-        name: p.name,
-        color: p.color,
-        colorMode: p.colorMode,
-        speed: p.speed,
-        size: p.size,
-        duration: 3.0
-      }));
-      const payload = {
-        defaults: { color: state.color, size: state.size, speed: state.speed },
-        seamlessColor: state.seamlessColor,
-        colorSpace: "oklab",
-        colorCycleSeconds: state.colorCycleSeconds,
-        sequence: selected
-      };
-      copyText(JSON.stringify(payload, null, 2), `採用中 ${selected.length} 件のJSONをコピーしました`);
-    });
+    function moveCycleKey(key, delta) {
+      const idx = state.cycleOrder.indexOf(key);
+      if (idx < 0) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= state.cycleOrder.length) return;
+      const [item] = state.cycleOrder.splice(idx, 1);
+      state.cycleOrder.splice(targetIdx, 0, item);
+      saveToStorage();
+      renderCycleQueue();
+      updateExportCode();
+    }
 
-    document.getElementById("copyNamesBtn").addEventListener("click", () => {
-      const lines = PATTERNS.filter((p) => p.selected).map((p) => {
-        const spd = p.speed == null ? `全体(${state.speed.toFixed(1)}x)` : `${p.speed.toFixed(1)}x`;
-        const sz = p.size == null ? `全体(${state.size}px)` : `${p.size}px`;
-        const col = p.colorMode === "rainbow" ? "rainbow" : p.color;
-        return `${p.key} (${p.name}) [${col}, speed=${spd}, size=${sz}]`;
-      });
-      if (lines.length === 0) {
-        showToast("採用中のパターンがありません");
+    function renderCycleQueue() {
+      const selected = getSelectedOrderedPatterns();
+      document.getElementById("cycleCountBadge").textContent = String(selected.length);
+      document.getElementById("selectedCount").textContent = String(selected.length);
+      document.getElementById("totalCount").textContent = String(state.patterns.length);
+
+      cycleQueueList.innerHTML = "";
+      if (selected.length === 0) {
+        cycleQueueList.innerHTML = `<div class="text-xs p-3 rounded-xl border text-center" style="border-color: var(--border); color: var(--muted);">採用中のパターンがありません。下のカードからチェックを入れてください。</div>`;
         return;
       }
-      copyText(lines.join("\n"), "採用中の一覧をコピーしました");
-    });
 
-    // グローバル操作イベント
-    document.getElementById("themeBtn").addEventListener("click", (e) => {
-      state.dark = !state.dark;
-      document.body.classList.toggle("dark", state.dark);
-      e.target.textContent = state.dark ? "ライト背景に切替" : "ダーク背景に切替";
-    });
-
-    document.getElementById("playPauseBtn").addEventListener("click", (e) => {
-      state.playing = !state.playing;
-      e.target.textContent = state.playing ? "一時停止" : "再生";
-    });
-
-    document.getElementById("resetAllBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => {
-        entry.toggleSelection(true);
-        entry.setSpeed(null);
-        entry.setSize(null);
+      selected.forEach((p, i) => {
+        const row = document.createElement("div");
+        const isCurrent = i === (demoIndex % selected.length);
+        row.className = `flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs ${isCurrent ? "border-blue-500 bg-blue-50/70" : ""}`;
+        row.style.borderColor = isCurrent ? "var(--accent)" : "var(--border)";
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono font-bold text-slate-400 w-4">${i + 1}</span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.colorMode === "rainbow" ? "#ec4899" : p.color};"></span>
+            <span class="font-medium truncate">${p.name}</span>
+            <span class="text-[10px] font-mono text-slate-400">${p.origin === "custom" ? "カスタム" : p.key}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="up-btn px-1.5 py-0.5 rounded border bg-white hover:bg-slate-50" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="down-btn px-1.5 py-0.5 rounded border bg-white hover:bg-slate-50" ${i === selected.length - 1 ? "disabled" : ""}>↓</button>
+          </div>
+        `;
+        row.querySelector(".up-btn").addEventListener("click", () => moveCycleKey(p.key, -1));
+        row.querySelector(".down-btn").addEventListener("click", () => moveCycleKey(p.key, 1));
+        cycleQueueList.appendChild(row);
       });
-      showToast("全12パターン採用・個別速度/サイズを解除しました");
+    }
+
+    function renderCards() {
+      patternGrid.innerHTML = "";
+      cardRegistry.clear();
+
+      const visible = state.onlySelected ? state.patterns.filter((p) => p.selected) : state.patterns;
+
+      visible.forEach((p) => {
+        const idx = state.patterns.findIndex((x) => x.key === p.key);
+        const card = document.createElement("article");
+        card.className = `pattern-card p-4 flex flex-col gap-3 cursor-pointer ${p.selected ? "selected" : ""}`;
+        const isCustom = p.origin === "custom";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">${idx + 1}. ${p.key}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border ${isCustom ? "border-violet-300 bg-violet-50 text-violet-700" : ""}" style="${isCustom ? "" : "border-color: var(--border); color: var(--muted);"}">${isCustom ? "カスタム" : "標準"}</span>
+              </div>
+              <h3 class="text-sm font-bold mt-1.5 truncate">${p.name}</h3>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="color" class="color-input pattern-color" value="${normalizeHex(p.color)}" title="色" />
+              <button type="button" class="inspect-btn px-2 py-1 rounded-lg text-[11px] font-medium border bg-white hover:bg-slate-50" style="border-color: var(--border);">拡大</button>
+            </div>
+          </div>
+
+          <div class="preview-stage"></div>
+          <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--muted);">${p.desc || ""}</p>
+
+          <div class="rounded-xl border px-3 py-2 space-y-1.5 text-[11px]" style="border-color: var(--border);">
+            <div class="flex items-center justify-between gap-2">
+              <span style="color: var(--muted);">速度</span>
+              <div class="flex items-center gap-1.5 flex-1 max-w-[175px]">
+                <input type="range" class="per-speed flex-1" min="0.4" max="2.5" step="0.1" value="${getEffectiveSpeed(p).toFixed(1)}" />
+                <span class="per-speed-val font-mono font-semibold w-10 text-right">${p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`}</span>
+                <button type="button" class="per-speed-reset px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border);">戻す</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span style="color: var(--muted);">サイズ</span>
+              <div class="flex items-center gap-1.5 flex-1 max-w-[175px]">
+                <input type="range" class="per-size flex-1" min="8" max="26" step="1" value="${getEffectiveSize(p)}" />
+                <span class="per-size-val font-mono font-semibold w-10 text-right">${p.size == null ? "全体" : `${p.size}px`}</span>
+                <button type="button" class="per-size-reset px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border);">戻す</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="rainbow-wrap flex-1 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs cursor-pointer select-none" style="border-color: var(--border);">
+              <span class="flex items-center gap-1.5 font-medium" style="color: var(--muted);">
+                <input type="checkbox" class="rainbow-cb w-3.5 h-3.5 accent-pink-500 rounded" ${p.colorMode === "rainbow" ? "checked" : ""} />
+                <span>レインボー</span>
+              </span>
+              <span class="rainbow-badge font-mono text-[10px]" style="color:${p.colorMode === "rainbow" ? "#ec4899" : "var(--muted)"};">${p.colorMode === "rainbow" ? "ON" : "単色"}</span>
+            </label>
+            ${isCustom ? `
+              <button type="button" class="edit-custom-btn px-2 py-1.5 rounded-xl border text-[11px] font-medium bg-white hover:bg-slate-50" style="border-color: var(--border);">編集</button>
+              <button type="button" class="del-custom-btn px-2 py-1.5 rounded-xl border border-red-200 text-[11px] font-medium text-red-600 bg-red-50 hover:bg-red-100">削除</button>
+            ` : ""}
+          </div>
+
+          <label class="select-label flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer select-none" style="border-color: var(--border); background:${p.selected ? "var(--accent-soft)" : "transparent"};">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="select-cb w-4 h-4 accent-blue-600 rounded" ${p.selected ? "checked" : ""} />
+              <span>採用候補にする</span>
+            </span>
+            <span class="status-txt" style="color:${p.selected ? "var(--accent)" : "var(--muted)"};">${p.selected ? "採用中" : "未選択"}</span>
+          </label>
+        `;
+
+        const stage = card.querySelector(".preview-stage");
+        const count = p.dotCount || DEFAULT_DOT_COUNT;
+        const dots = Array.from({ length: count }, () => {
+          const el = document.createElement("div");
+          el.className = "dot";
+          stage.appendChild(el);
+          return el;
+        });
+
+        const colorInput = card.querySelector(".pattern-color");
+        const speedInput = card.querySelector(".per-speed");
+        const speedVal = card.querySelector(".per-speed-val");
+        const sizeInput = card.querySelector(".per-size");
+        const sizeVal = card.querySelector(".per-size-val");
+        const rainbowCb = card.querySelector(".rainbow-cb");
+        const rainbowBadge = card.querySelector(".rainbow-badge");
+        const selectCb = card.querySelector(".select-cb");
+        const selectLabel = card.querySelector(".select-label");
+        const statusTxt = card.querySelector(".status-txt");
+
+        const entry = {
+          key: p.key,
+          dots,
+          phase: 0,
+          setSelected(checked) {
+            p.selected = Boolean(checked);
+            selectCb.checked = p.selected;
+            card.classList.toggle("selected", p.selected);
+            selectLabel.style.backgroundColor = p.selected ? "var(--accent-soft)" : "transparent";
+            statusTxt.textContent = p.selected ? "採用中" : "未選択";
+            statusTxt.style.color = p.selected ? "var(--accent)" : "var(--muted)";
+            renderCycleQueue();
+            updateExportCode();
+            saveToStorage();
+            if (state.modalKey === p.key) document.getElementById("modalSelectCheckbox").checked = p.selected;
+          },
+          setColor(hex) {
+            p.color = normalizeHex(hex);
+            colorInput.value = p.color;
+            renderCycleQueue();
+            updateExportCode();
+            saveToStorage();
+            if (state.modalKey === p.key) document.getElementById("modalColorInput").value = p.color;
+          },
+          setColorMode(mode) {
+            p.colorMode = mode === "rainbow" ? "rainbow" : "solid";
+            rainbowCb.checked = p.colorMode === "rainbow";
+            rainbowBadge.textContent = p.colorMode === "rainbow" ? "ON" : "単色";
+            rainbowBadge.style.color = p.colorMode === "rainbow" ? "#ec4899" : "var(--muted)";
+            renderCycleQueue();
+            updateExportCode();
+            saveToStorage();
+            if (state.modalKey === p.key) document.getElementById("modalRainbowCheckbox").checked = p.colorMode === "rainbow";
+          },
+          setSpeed(val) {
+            p.speed = val == null ? null : Math.max(0.4, Math.min(2.5, Number(val) || 1.0));
+            speedInput.value = getEffectiveSpeed(p).toFixed(1);
+            speedVal.textContent = p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`;
+            updateExportCode();
+            saveToStorage();
+            if (state.modalKey === p.key) syncModalControls(p);
+          },
+          setSize(val) {
+            p.size = val == null ? null : Math.max(8, Math.min(26, Math.round(Number(val) || 14)));
+            sizeInput.value = String(getEffectiveSize(p));
+            sizeVal.textContent = p.size == null ? "全体" : `${p.size}px`;
+            updateExportCode();
+            saveToStorage();
+            if (state.modalKey === p.key) syncModalControls(p);
+          }
+        };
+
+        card.addEventListener("click", () => openInspectModal(p.key));
+        card.querySelector(".inspect-btn").addEventListener("click", (e) => { e.stopPropagation(); openInspectModal(p.key); });
+        colorInput.addEventListener("click", (e) => e.stopPropagation());
+        colorInput.addEventListener("input", (e) => { entry.setColor(e.target.value); entry.setColorMode("solid"); });
+        speedInput.addEventListener("click", (e) => e.stopPropagation());
+        speedInput.addEventListener("input", (e) => entry.setSpeed(Number(e.target.value)));
+        card.querySelector(".per-speed-reset").addEventListener("click", (e) => { e.stopPropagation(); entry.setSpeed(null); });
+        sizeInput.addEventListener("click", (e) => e.stopPropagation());
+        sizeInput.addEventListener("input", (e) => entry.setSize(Number(e.target.value)));
+        card.querySelector(".per-size-reset").addEventListener("click", (e) => { e.stopPropagation(); entry.setSize(null); });
+        card.querySelector(".rainbow-wrap").addEventListener("click", (e) => e.stopPropagation());
+        rainbowCb.addEventListener("change", (e) => entry.setColorMode(e.target.checked ? "rainbow" : "solid"));
+        selectLabel.addEventListener("click", (e) => e.stopPropagation());
+        selectCb.addEventListener("change", (e) => {
+          entry.setSelected(e.target.checked);
+          if (state.onlySelected) renderCards();
+        });
+
+        if (isCustom) {
+          card.querySelector(".edit-custom-btn").addEventListener("click", (e) => { e.stopPropagation(); openBuilderModal(p.key); });
+          card.querySelector(".del-custom-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.patterns = state.patterns.filter((x) => x.key !== p.key);
+            state.cycleOrder = state.cycleOrder.filter((k) => k !== p.key);
+            saveToStorage();
+            renderCards();
+            renderCycleQueue();
+            updateExportCode();
+            showToast(`カスタム "${p.name}" を削除しました`);
+          });
+        }
+
+        cardRegistry.set(p.key, entry);
+        patternGrid.appendChild(card);
+      });
+    }
+
+    // サイクルデモ用ドットプール（最大12ドットまで欠損なく補間）
+    const demoDotsWrap = document.getElementById("demoDotsWrap");
+    const demoDots = Array.from({ length: DEMO_POOL_SIZE }, () => {
+      const el = document.createElement("div");
+      el.className = "dot";
+      demoDotsWrap.appendChild(el);
+      return el;
     });
 
-    document.getElementById("baseColorInput").addEventListener("input", (e) => {
-      state.color = normalizeHex(e.target.value);
-      document.getElementById("baseColorHex").textContent = state.color;
+    // インスペクタモーダル
+    const modalStage = document.getElementById("modalStage");
+    const modalDots = Array.from({ length: DEMO_POOL_SIZE }, () => {
+      const el = document.createElement("div");
+      el.className = "dot";
+      modalStage.appendChild(el);
+      return el;
     });
 
+    const inspectModal = document.getElementById("inspectModal");
+    function syncModalControls(p) {
+      document.getElementById("modalSpeedInput").value = getEffectiveSpeed(p).toFixed(1);
+      document.getElementById("modalSpeedVal").textContent = p.speed == null ? "全体" : `${p.speed.toFixed(1)}x`;
+      document.getElementById("modalSizeInput").value = String(getEffectiveSize(p));
+      document.getElementById("modalSizeVal").textContent = p.size == null ? "全体" : `${p.size}px`;
+    }
+
+    function openInspectModal(key) {
+      const p = state.patterns.find((x) => x.key === key);
+      if (!p) return;
+      state.modalKey = key;
+      document.getElementById("modalBadge").textContent = p.key;
+      document.getElementById("modalOrigin").textContent = p.origin === "custom" ? `カスタム (${p.formula || "lissajous"})` : "標準パターン";
+      document.getElementById("modalTitle").textContent = p.name;
+      document.getElementById("modalDesc").textContent = p.desc || "";
+      document.getElementById("modalSelectCheckbox").checked = p.selected;
+      document.getElementById("modalColorInput").value = normalizeHex(p.color);
+      document.getElementById("modalRainbowCheckbox").checked = p.colorMode === "rainbow";
+      syncModalControls(p);
+      inspectModal.classList.remove("hidden");
+      inspectModal.classList.add("flex");
+    }
+
+    function closeInspectModal() {
+      state.modalKey = null;
+      inspectModal.classList.add("hidden");
+      inspectModal.classList.remove("flex");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeInspectModal);
+    inspectModal.addEventListener("click", (e) => { if (e.target === inspectModal) closeInspectModal(); });
+    document.getElementById("modalSelectCheckbox").addEventListener("change", (e) => cardRegistry.get(state.modalKey)?.setSelected(e.target.checked));
+    document.getElementById("modalColorInput").addEventListener("input", (e) => {
+      const r = cardRegistry.get(state.modalKey);
+      if (r) { r.setColor(e.target.value); r.setColorMode("solid"); }
+    });
+    document.getElementById("modalRainbowCheckbox").addEventListener("change", (e) => cardRegistry.get(state.modalKey)?.setColorMode(e.target.checked ? "rainbow" : "solid"));
+    document.getElementById("modalSpeedInput").addEventListener("input", (e) => cardRegistry.get(state.modalKey)?.setSpeed(Number(e.target.value)));
+    document.getElementById("modalSpeedResetBtn").addEventListener("click", () => cardRegistry.get(state.modalKey)?.setSpeed(null));
+    document.getElementById("modalSizeInput").addEventListener("input", (e) => cardRegistry.get(state.modalKey)?.setSize(Number(e.target.value)));
+    document.getElementById("modalSizeResetBtn").addEventListener("click", () => cardRegistry.get(state.modalKey)?.setSize(null));
+    document.getElementById("modalCopyKeyBtn").addEventListener("click", () => { if (state.modalKey) copyText(state.modalKey, `キー名 "${state.modalKey}" をコピーしました`); });
+    document.getElementById("modalCopySnippetBtn").addEventListener("click", () => {
+      const p = state.patterns.find((x) => x.key === state.modalKey);
+      if (!p) return;
+      copyText(buildStandaloneSnippet([p]), `"${p.name}" の単体コードをコピーしました`);
+    });
+
+    // カスタムビルダーモーダル
+    const builderModal = document.getElementById("builderModal");
+    const builderStage = document.getElementById("builderStage");
+    const builderDots = Array.from({ length: DEMO_POOL_SIZE }, () => {
+      const el = document.createElement("div");
+      el.className = "dot";
+      builderStage.appendChild(el);
+      return el;
+    });
+
+    function getBuilderDraft() {
+      const name = (document.getElementById("customNameInput").value || "カスタム動き").trim();
+      const rawKey = (document.getElementById("customKeyInput").value || name).trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+      return {
+        key: state.editingCustomKey || (rawKey || `custom_${Date.now().toString(36)}`),
+        name,
+        origin: "custom",
+        desc: (document.getElementById("customDescInput").value || "カスタム数式パターン").trim(),
+        formula: document.getElementById("customFormulaSelect").value,
+        dotCount: Number(document.getElementById("customDotCountSelect").value) || 5,
+        params: {
+          amp: Number(document.getElementById("cAmpInput").value),
+          freq: Number(document.getElementById("cFreqInput").value),
+          spread: Number(document.getElementById("cSpreadInput").value),
+          rot: Number(document.getElementById("cRotInput").value)
+        },
+        color: normalizeHex(document.getElementById("customColorInput").value),
+        colorMode: document.getElementById("customRainbowInput").checked ? "rainbow" : "solid",
+        selected: document.getElementById("customSelectedInput").checked,
+        speed: null,
+        size: null
+      };
+    }
+
+    function syncBuilderLabels() {
+      document.getElementById("cAmpVal").textContent = Number(document.getElementById("cAmpInput").value).toFixed(1);
+      document.getElementById("cFreqVal").textContent = Number(document.getElementById("cFreqInput").value).toFixed(1);
+      document.getElementById("cSpreadVal").textContent = Number(document.getElementById("cSpreadInput").value).toFixed(2);
+      document.getElementById("cRotVal").textContent = Number(document.getElementById("cRotInput").value).toFixed(1);
+    }
+
+    function openBuilderModal(editKey = null) {
+      state.editingCustomKey = editKey;
+      const existing = editKey ? state.patterns.find((p) => p.key === editKey) : null;
+      document.getElementById("builderTitle").textContent = existing ? `カスタム編集: ${existing.name}` : "新規カスタムパターン作成";
+      document.getElementById("customNameInput").value = existing ? existing.name : "";
+      document.getElementById("customKeyInput").value = existing ? existing.key : "";
+      document.getElementById("customKeyInput").disabled = Boolean(existing);
+      document.getElementById("customDescInput").value = existing ? (existing.desc || "") : "";
+      document.getElementById("customFormulaSelect").value = existing?.formula || "lissajous";
+      document.getElementById("customDotCountSelect").value = String(existing?.dotCount || 5);
+      document.getElementById("cAmpInput").value = String(existing?.params?.amp ?? 2.4);
+      document.getElementById("cFreqInput").value = String(existing?.params?.freq ?? 2.6);
+      document.getElementById("cSpreadInput").value = String(existing?.params?.spread ?? 0.65);
+      document.getElementById("cRotInput").value = String(existing?.params?.rot ?? 0.4);
+      document.getElementById("customColorInput").value = normalizeHex(existing?.color || "#8b5cf6");
+      document.getElementById("customRainbowInput").checked = existing?.colorMode === "rainbow";
+      document.getElementById("customSelectedInput").checked = existing ? existing.selected : true;
+      syncBuilderLabels();
+      builderModal.classList.remove("hidden");
+      builderModal.classList.add("flex");
+    }
+
+    function closeBuilderModal() {
+      state.editingCustomKey = null;
+      builderModal.classList.add("hidden");
+      builderModal.classList.remove("flex");
+    }
+
+    ["cAmpInput", "cFreqInput", "cSpreadInput", "cRotInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", syncBuilderLabels);
+    });
+    document.getElementById("openBuilderBtn").addEventListener("click", () => openBuilderModal(null));
+    document.getElementById("closeBuilderBtn").addEventListener("click", closeBuilderModal);
+    document.getElementById("cancelBuilderBtn").addEventListener("click", closeBuilderModal);
+    builderModal.addEventListener("click", (e) => { if (e.target === builderModal) closeBuilderModal(); });
+
+    document.getElementById("saveBuilderBtn").addEventListener("click", () => {
+      const draft = getBuilderDraft();
+      const idx = state.patterns.findIndex((p) => p.key === draft.key);
+      if (idx >= 0) {
+        state.patterns[idx] = { ...state.patterns[idx], ...draft };
+      } else {
+        let uniqueKey = draft.key;
+        let n = 2;
+        while (state.patterns.some((p) => p.key === uniqueKey)) uniqueKey = `${draft.key}_${n++}`;
+        draft.key = uniqueKey;
+        state.patterns.push(draft);
+        state.cycleOrder.push(draft.key);
+      }
+      saveToStorage();
+      closeBuilderModal();
+      renderCards();
+      renderCycleQueue();
+      updateExportCode();
+      showToast(`"${draft.name}" をライブラリに保存しました`);
+    });
+
+    // 取り込み用コード出力
+    function buildStandaloneSnippet(list) {
+      const seq = list.length > 0 ? list : [state.patterns[0]];
+      const payload = {
+        defaults: { color: state.color, size: state.size, speed: state.speed },
+        stepDuration: state.stepDuration,
+        blendDuration: state.blendDuration,
+        colorCycleSeconds: state.colorCycleSeconds,
+        seamlessColor: state.seamlessColor,
+        sequence: seq.map((p) => ({
+          key: p.key,
+          name: p.name,
+          origin: p.origin,
+          formula: p.formula,
+          params: p.params,
+          dotCount: p.dotCount || 5,
+          color: p.color,
+          colorMode: p.colorMode,
+          speed: p.speed,
+          size: p.size,
+          duration: state.stepDuration
+        }))
+      };
+
+      return `<div id="seamless-loader" style="position:relative;width:160px;height:160px;"></div>
+<script>
+(function() {
+  const cfg = ${JSON.stringify(payload, null, 2)};
+  const root = document.getElementById("seamless-loader");
+  if (!root || !Array.isArray(cfg.sequence) || !cfg.sequence.length) return;
+  const maxDots = Math.max(5, ${DEMO_POOL_SIZE}, ...cfg.sequence.map((s) => s.dotCount || 5));
+  const dots = Array.from({ length: maxDots }, () => {
+    const el = document.createElement("div");
+    el.style.cssText = "position:absolute;left:50%;top:50%;border-radius:999px;transform:translate(-50%,-50%);will-change:transform,width,height,border-radius,opacity;";
+    root.appendChild(el);
+    return el;
+  });
+  const clamp01 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+  const ease = (t) => { const x = clamp01(t); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const lerp = (a, b, t) => (Number.isFinite(a) ? a : 0) + ((Number.isFinite(b) ? b : 0) - (Number.isFinite(a) ? a : 0)) * clamp01(t);
+  const normHex = (h) => (typeof h === "string" && /^#[0-9a-fA-F]{6}$/.test(h.trim()) ? h.trim().toLowerCase() : "#3b82f6");
+  const hexRgb = (h) => { const c = normHex(h); return [parseInt(c.slice(1,3),16)/255, parseInt(c.slice(3,5),16)/255, parseInt(c.slice(5,7),16)/255]; };
+  const s2l = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const l2s = (c) => { const x = clamp01(c); return x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; };
+  const toLab = (r, g, b) => {
+    const lr = s2l(r), lg = s2l(g), lb = s2l(b);
+    const l = Math.cbrt(0.4122214708*lr + 0.5363325363*lg + 0.0514459929*lb);
+    const m = Math.cbrt(0.2119034982*lr + 0.6806995451*lg + 0.1073969566*lb);
+    const s = Math.cbrt(0.0883024619*lr + 0.2817188376*lg + 0.6299787005*lb);
+    return [0.2104542553*l+0.7936177850*m-0.0040720468*s, 1.9779984951*l-2.4285922050*m+0.4505937099*s, 0.0259040371*l+0.7827717662*m-0.8086757660*s];
+  };
+  const labCss = (L, a, b) => {
+    const l_ = L + 0.3963377774*a + 0.2158037573*b, m_ = L - 0.1055613458*a - 0.0638541728*b, s_ = L - 0.0894841775*a - 1.2914855480*b;
+    const l = l_*l_*l_, m = m_*m_*m_, s = s_*s_*s_;
+    const r = Math.round(l2s(4.0767416621*l - 3.3077115913*m + 0.2309699292*s)*255);
+    const g = Math.round(l2s(-1.2684380046*l + 2.6097574011*m - 0.3413193965*s)*255);
+    const bl = Math.round(l2s(-0.0041960863*l - 0.7034186147*m + 1.7076147010*s)*255);
+    return "rgb(" + r + "," + g + "," + bl + ")";
+  };
+  const hslHex = (h, s, l) => {
+    const hue = ((h % 360) + 360) % 360, c = (1 - Math.abs(2*l - 1))*s, x = c*(1 - Math.abs(((hue/60)%2) - 1)), m = l - c/2;
+    let r1=0,g1=0,b1=0;
+    if(hue<60){r1=c;g1=x;}else if(hue<120){r1=x;g1=c;}else if(hue<180){g1=c;b1=x;}else if(hue<240){g1=x;b1=c;}else if(hue<300){r1=x;b1=c;}else{r1=c;b1=x;}
+    const hx = (v) => Math.round(clamp01(v+m)*255).toString(16).padStart(2,"0");
+    return "#" + hx(r1) + hx(g1) + hx(b1);
+  };
+  const blendLab = (hA, hB, t) => {
+    const [rA,gA,bA]=hexRgb(hA), [rB,gB,bB]=hexRgb(hB);
+    const [LA,aA,bA2]=toLab(rA,gA,bA), [LB,aB,bB2]=toLab(rB,gB,bB);
+    return labCss(clamp01(lerp(LA,LB,t)), lerp(aA,aB,t), lerp(bA2,bB2,t));
+  };
+  function target(step, i, phase, s) {
+    const count = Math.max(1, step.dotCount || 5);
+    const offset = i - (count - 1) / 2;
+    if (step.origin === "custom") {
+      const pr = step.params || {};
+      const amp = pr.amp ?? 2.4, freq = pr.freq ?? 2.6, spread = pr.spread ?? 0.65, rot = pr.rot ?? 0.4;
+      if (step.formula === "spiral") {
+        const p = 0.45 + 0.65 * (0.5 + 0.5 * Math.sin(phase * freq * 0.65));
+        const a = phase * freq * 0.9 + (i / count) * Math.PI * 2 + rot;
+        const rad = s * amp * p * (0.45 + (i / count) * 0.65);
+        return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, w: s * (0.75 + p * 0.3), h: s * (0.75 + p * 0.3), r: s * 0.5, opacity: 1 };
+      }
+      const t = phase * freq * 0.7 + i * spread;
+      return { x: Math.sin(t) * s * amp, y: Math.sin(t * 2 + rot) * s * (amp * 0.52), w: s, h: s, r: s * 0.5, opacity: 0.75 + 0.25 * Math.cos(t) };
+    }
+    if (step.key === "ring") {
+      const a = phase * 2.6 + (i / count) * Math.PI * 2;
+      return { x: Math.cos(a) * s * 2.35, y: Math.sin(a) * s * 2.35, w: s, h: s, r: s * 0.5, opacity: 1 };
+    }
+    if (step.key === "bars") {
+      const h = s * (1.1 + Math.abs(Math.sin(phase * 3.8 + i * 0.65)) * 2.3);
+      return { x: offset * s * 1.45, y: 0, w: s * 0.76, h, r: s * 0.38, opacity: 1 };
+    }
+    if (step.key === "pendulum") {
+      const d = s * 1.02, L = s * 4.4, maxAngle = 0.58, c = (phase * 1.45) % 2;
+      let angle = 0;
+      if (c < 1 && i === 0) angle = -maxAngle * Math.sin(c * Math.PI);
+      if (c >= 1 && i === count - 1) angle = maxAngle * Math.sin((c - 1) * Math.PI);
+      return { x: offset * d + Math.sin(angle) * L, y: -L * 0.62 + Math.cos(angle) * L, w: d, h: d, r: d * 0.5, opacity: 1 };
+    }
+    const y = Math.sin(phase * 4.2 + i * 0.7) * (s * 1.45);
+    return { x: offset * s * 1.85, y, w: s, h: s, r: s * 0.5, opacity: 1 };
+  }
+  const stepPhases = cfg.sequence.map((_, k) => k * 0.85);
+  let idx = 0, elapsed = 0, colorPhase = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
+    last = now;
+    colorPhase += dt;
+    const cur = cfg.sequence[idx];
+    const next = cfg.sequence[(idx + 1) % cfg.sequence.length];
+    const nextIdx = (idx + 1) % cfg.sequence.length;
+    stepPhases[idx] += dt * (cur.speed ?? cfg.defaults.speed);
+    stepPhases[nextIdx] += dt * (next.speed ?? cfg.defaults.speed);
+    elapsed += dt;
+    const dur = Math.max(0.4, cur.duration || 3);
+    if (elapsed >= dur) { idx = nextIdx; elapsed = 0; }
+    const bd = Math.min(cfg.blendDuration ?? 0.8, dur * 0.65);
+    const bs = Math.max(0, dur - bd);
+    const b = elapsed > bs && cfg.sequence.length > 1 ? ease((elapsed - bs) / Math.max(0.01, bd)) : 0;
+    const sizeA = cur.size ?? cfg.defaults.size, sizeB = next.size ?? cfg.defaults.size;
+    const countA = Math.max(1, cur.dotCount || 5), countB = Math.max(1, next.dotCount || 5);
+    const cycle = Math.max(1.0, cfg.colorCycleSeconds || 6.0);
+    const colOf = (st, k, i) => st.colorMode === "rainbow"
+      ? (cfg.seamlessColor !== false ? blendLab(hslHex((colorPhase/cycle)*360 + i*22 + k*18, 0.85, 0.56), hslHex((colorPhase/cycle)*360 + i*22 + k*18 + 36, 0.85, 0.56), (colorPhase/cycle)%1) : hslHex((colorPhase/cycle)*360 + i*22 + k*18, 0.85, 0.56))
+      : normHex(st.color);
+    dots.forEach((dot, i) => {
+      const inA = i < countA, inB = i < countB;
+      if (!inA && !inB) { dot.style.opacity = "0"; return; }
+      const A = inA ? target(cur, i, stepPhases[idx], sizeA) : { x: 0, y: 0, w: sizeA * 0.25, h: sizeA * 0.25, r: sizeA * 0.125, opacity: 0 };
+      const B = inB ? target(next, i, stepPhases[nextIdx], sizeB) : { x: 0, y: 0, w: sizeB * 0.25, h: sizeB * 0.25, r: sizeB * 0.125, opacity: 0 };
+      const w = Math.max(2, lerp(A.w, B.w, b));
+      const h = Math.max(2, lerp(A.h, B.h, b));
+      const r = Math.max(0, Math.min(Math.min(w, h) * 0.5, lerp(A.r, B.r, b)));
+      const colA = colOf(cur, idx, i), colB = colOf(next, nextIdx, i);
+      dot.style.width = w + "px";
+      dot.style.height = h + "px";
+      dot.style.borderRadius = r + "px";
+      dot.style.opacity = String(clamp01(lerp(A.opacity, B.opacity, b)));
+      dot.style.background = cfg.seamlessColor !== false && b > 0 ? blendLab(colA.startsWith("#")?colA:"#3b82f6", colB.startsWith("#")?colB:"#3b82f6", b) : colA;
+      dot.style.transform = "translate(calc(-50% + " + lerp(A.x, B.x, b) + "px), calc(-50% + " + lerp(A.y, B.y, b) + "px))";
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+<\/script>`;
+    }
+
+    function updateExportCode() {
+      const selected = getSelectedOrderedPatterns();
+      const titleEl = document.getElementById("exportTitle");
+      const descEl = document.getElementById("exportDesc");
+      if (state.exportTab === "embed") {
+        titleEl.textContent = "取り込み用コード出力（選択中サイクルのスタンドアロンHTML）";
+        descEl.textContent = "別アプリのHTMLにそのまま貼り付けて使える <div id=\"seamless-loader\"> + <script> です。";
+        exportCodeEl.textContent = buildStandaloneSnippet(selected);
+      } else if (state.exportTab === "single") {
+        const target = selected[0] || state.patterns[0];
+        titleEl.textContent = `単体スニペット出力（${target ? target.name : ""}）`;
+        descEl.textContent = "選択中先頭の1パターンだけをアプリへ組み込むためのスニペットです。";
+        exportCodeEl.textContent = buildStandaloneSnippet(target ? [target] : []);
+      } else {
+        titleEl.textContent = "設定JSON出力（ライブラリ・サイクル定義）";
+        descEl.textContent = "別プロジェクトや次回セッションへ引き継ぐためのJSON構成です。";
+        exportCodeEl.textContent = JSON.stringify({
+          defaults: { color: state.color, size: state.size, speed: state.speed },
+          stepDuration: state.stepDuration,
+          blendDuration: state.blendDuration,
+          colorCycleSeconds: state.colorCycleSeconds,
+          seamlessColor: state.seamlessColor,
+          sequence: selected
+        }, null, 2);
+      }
+    }
+
+    function setExportTab(tab) {
+      state.exportTab = tab;
+      ["embed", "single", "json"].forEach((t) => {
+        const btn = document.getElementById(`tab${t[0].toUpperCase() + t.slice(1)}Btn`);
+        const active = t === tab;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600"
+          : "px-3 py-1.5 rounded-lg text-xs font-medium border bg-white hover:bg-slate-50";
+        if (!active) btn.style.borderColor = "var(--border)";
+      });
+      updateExportCode();
+    }
+
+    document.getElementById("tabEmbedBtn").addEventListener("click", () => setExportTab("embed"));
+    document.getElementById("tabSingleBtn").addEventListener("click", () => setExportTab("single"));
+    document.getElementById("tabJsonBtn").addEventListener("click", () => setExportTab("json"));
+    const copyExport = () => copyText(exportCodeEl.textContent, "取り込み用コードをコピーしました");
+    document.getElementById("copyExportBtn").addEventListener("click", copyExport);
+    document.getElementById("copyExportBtnBottom").addEventListener("click", copyExport);
+
+    // ライブラリJSON書出・読込・リセット
+    document.getElementById("exportLibraryBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({
+        version: 1,
+        defaults: { color: state.color, size: state.size, speed: state.speed },
+        patterns: state.patterns,
+        cycleOrder: state.cycleOrder
+      }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "loading-pattern-library.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("ライブラリJSONを書き出しました");
+    });
+
+    const importFileInput = document.getElementById("importFileInput");
+    document.getElementById("importLibraryBtn").addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.patterns)) throw new Error("patterns配列が見つかりません");
+        state.patterns = data.patterns;
+        state.cycleOrder = Array.isArray(data.cycleOrder) ? data.cycleOrder : data.patterns.map((p) => p.key);
+        if (data.defaults) {
+          if (data.defaults.color) state.color = normalizeHex(data.defaults.color);
+          if (typeof data.defaults.size === "number") state.size = data.defaults.size;
+          if (typeof data.defaults.speed === "number") state.speed = data.defaults.speed;
+        }
+        saveToStorage();
+        syncGlobalInputs();
+        renderCards();
+        renderCycleQueue();
+        updateExportCode();
+        showToast("ライブラリJSONを読み込みました");
+      } catch (err) {
+        showToast(`読込エラー: ${err.message}`);
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("resetStorageBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      loadFromStorage();
+      syncGlobalInputs();
+      renderCards();
+      renderCycleQueue();
+      updateExportCode();
+      showToast("初期状態に戻しました");
+    });
+
+    // グローバル操作
+    function syncGlobalInputs() {
+      document.getElementById("baseColorInput").value = state.color;
+      document.getElementById("sizeInput").value = String(state.size);
+      document.getElementById("sizeVal").textContent = `${state.size}px`;
+      document.getElementById("speedInput").value = state.speed.toFixed(1);
+      document.getElementById("speedVal").textContent = `${state.speed.toFixed(1)}x`;
+      document.getElementById("stepDurInput").value = state.stepDuration.toFixed(1);
+      document.getElementById("stepDurVal").textContent = `${state.stepDuration.toFixed(1)}s`;
+      document.getElementById("blendDurInput").value = state.blendDuration.toFixed(1);
+      document.getElementById("blendDurVal").textContent = `${state.blendDuration.toFixed(1)}s`;
+      document.getElementById("cycleInput").value = state.colorCycleSeconds.toFixed(1);
+      document.getElementById("cycleVal").textContent = `${state.colorCycleSeconds.toFixed(1)}s`;
+      document.getElementById("seamlessColorCheckbox").checked = state.seamlessColor;
+    }
+
+    document.getElementById("baseColorInput").addEventListener("input", (e) => { state.color = normalizeHex(e.target.value); saveToStorage(); updateExportCode(); });
     document.getElementById("sizeInput").addEventListener("input", (e) => {
       state.size = Number(e.target.value);
       document.getElementById("sizeVal").textContent = `${state.size}px`;
-      dotRegistry.forEach((entry, idx) => {
-        if (PATTERNS[idx]?.size == null) entry.setSize(null);
-      });
+      state.patterns.forEach((p) => { if (p.size == null) cardRegistry.get(p.key)?.setSize(null); });
+      saveToStorage();
     });
-
     document.getElementById("speedInput").addEventListener("input", (e) => {
       state.speed = Number(e.target.value);
       document.getElementById("speedVal").textContent = `${state.speed.toFixed(1)}x`;
-      dotRegistry.forEach((entry, idx) => {
-        if (PATTERNS[idx]?.speed == null) entry.setSpeed(null);
-      });
+      state.patterns.forEach((p) => { if (p.speed == null) cardRegistry.get(p.key)?.setSpeed(null); });
+      saveToStorage();
+    });
+    document.getElementById("stepDurInput").addEventListener("input", (e) => { state.stepDuration = Number(e.target.value); document.getElementById("stepDurVal").textContent = `${state.stepDuration.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
+    document.getElementById("blendDurInput").addEventListener("input", (e) => { state.blendDuration = Number(e.target.value); document.getElementById("blendDurVal").textContent = `${state.blendDuration.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
+    document.getElementById("cycleInput").addEventListener("input", (e) => { state.colorCycleSeconds = Number(e.target.value); document.getElementById("cycleVal").textContent = `${state.colorCycleSeconds.toFixed(1)}s`; saveToStorage(); updateExportCode(); });
+    document.getElementById("seamlessColorCheckbox").addEventListener("change", (e) => { state.seamlessColor = e.target.checked; saveToStorage(); updateExportCode(); });
+
+    document.getElementById("unifyColorBtn").addEventListener("click", () => { cardRegistry.forEach((r) => { r.setColor(state.color); r.setColorMode("solid"); }); showToast("全パターンを基準色に統一しました"); });
+    document.getElementById("presetPaletteBtn").addEventListener("click", () => { state.patterns.forEach((p, i) => { const r = cardRegistry.get(p.key); if (r) { r.setColor(PRESET_COLORS[i % PRESET_COLORS.length]); r.setColorMode("solid"); } }); showToast("プリセット配色を適用しました"); });
+    document.getElementById("randomPaletteBtn").addEventListener("click", () => { cardRegistry.forEach((r) => { r.setColor(hslToHex(Math.floor(Math.random() * 360), 0.78, 0.54)); r.setColorMode("solid"); }); showToast("ランダム配色を適用しました"); });
+    document.getElementById("allRainbowBtn").addEventListener("click", () => { cardRegistry.forEach((r) => r.setColorMode("rainbow")); showToast("全パターンをレインボーにしました"); });
+    document.getElementById("allSolidBtn").addEventListener("click", () => { cardRegistry.forEach((r) => r.setColorMode("solid")); showToast("全パターンを単色に戻しました"); });
+
+    document.getElementById("selectAllBtn").addEventListener("click", () => { cardRegistry.forEach((r) => r.setSelected(true)); renderCycleQueue(); updateExportCode(); showToast("すべて採用しました"); });
+    document.getElementById("clearAllBtn").addEventListener("click", () => { cardRegistry.forEach((r) => r.setSelected(false)); renderCycleQueue(); updateExportCode(); showToast("すべて解除しました"); });
+    document.getElementById("onlySelectedFilter").addEventListener("change", (e) => { state.onlySelected = e.target.checked; renderCards(); });
+
+    // デモ操作
+    const demoStage = document.getElementById("demoStage");
+    document.getElementById("demoThemeBtn").addEventListener("click", (e) => {
+      state.demoDark = !state.demoDark;
+      demoStage.classList.toggle("dark", state.demoDark);
+      e.target.textContent = state.demoDark ? "ライト背景" : "ダーク背景";
+    });
+    document.getElementById("demoPlayBtn").addEventListener("click", (e) => {
+      state.demoPlaying = !state.demoPlaying;
+      e.target.textContent = state.demoPlaying ? "一時停止" : "再生";
     });
 
-    document.getElementById("cycleInput").addEventListener("input", (e) => {
-      state.colorCycleSeconds = Number(e.target.value);
-      document.getElementById("cycleVal").textContent = `${state.colorCycleSeconds.toFixed(1)}s`;
-    });
+    let demoIndex = 0;
+    let demoElapsed = 0;
+    let colorPhase = 0;
+    let builderPhase = 0;
+    const patternPhases = new Map();
 
-    document.getElementById("seamlessColorCheckbox").addEventListener("change", (e) => {
-      state.seamlessColor = e.target.checked;
-    });
+    function getPatternPhase(key, seedIdx = 0) {
+      if (!patternPhases.has(key)) {
+        patternPhases.set(key, (seedIdx % 6) * 0.7);
+      }
+      return patternPhases.get(key);
+    }
 
-    document.getElementById("unifyColorBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => {
-        entry.setColor(state.color);
-        entry.setColorMode("solid");
-      });
-      showToast("全パターンを基準カラーに統一しました");
-    });
+    function stepDemo(delta) {
+      const selected = getSelectedOrderedPatterns();
+      if (selected.length === 0) return;
+      demoIndex = (demoIndex + delta + selected.length) % selected.length;
+      demoElapsed = 0;
+      renderCycleQueue();
+    }
+    document.getElementById("demoPrevBtn").addEventListener("click", () => stepDemo(-1));
+    document.getElementById("demoNextBtn").addEventListener("click", () => stepDemo(1));
 
-    document.getElementById("presetPaletteBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry, i) => {
-        entry.setColor(PRESET_COLORS[i % PRESET_COLORS.length]);
-        entry.setColorMode("solid");
-      });
-      showToast("プリセット配色を適用しました");
-    });
-
-    document.getElementById("randomPaletteBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => {
-        const hue = Math.floor(Math.random() * 360);
-        entry.setColor(hslToHex(hue, 0.78, 0.54));
-        entry.setColorMode("solid");
-      });
-      showToast("ランダム配色を適用しました");
-    });
-
-    document.getElementById("allRainbowBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => entry.setColorMode("rainbow"));
-      showToast("全パターンをレインボー変色にしました");
-    });
-
-    document.getElementById("allSolidBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => entry.setColorMode("solid"));
-      showToast("全パターンを単色に戻しました");
-    });
-
-    document.getElementById("selectAllBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => entry.toggleSelection(true));
-      showToast("すべて採用しました");
-    });
-
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      dotRegistry.forEach((entry) => entry.toggleSelection(false));
-      showToast("すべて解除しました");
-    });
-
-    // アニメーションループ
+    // メインループ（位相連続・ドット数補間・OKLab安定ブレンド）
     let lastTime = performance.now();
-    let colorTime = 0;
 
     function animate(now) {
       try {
         const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
         lastTime = now;
+        if (state.demoPlaying) colorPhase += dt;
 
-        if (state.playing) {
-          colorTime += dt;
-        }
-
-        for (let c = 0; c < dotRegistry.length; c++) {
-          const entry = dotRegistry[c];
-          const p = PATTERNS[c];
-          if (!entry || !p) continue;
-          if (state.playing) {
-            entry.phase += dt * getEffectiveSpeed(p);
-          }
+        // 1. カードプレビュー（各パターンの独立位相を連続進行）
+        state.patterns.forEach((p, cIdx) => {
+          const entry = cardRegistry.get(p.key);
+          if (!entry) return;
+          const phase = getPatternPhase(p.key, cIdx) + (state.demoPlaying ? dt * getEffectiveSpeed(p) : 0);
+          patternPhases.set(p.key, phase);
           const baseSize = getEffectiveSize(p);
-          for (let i = 0; i < DOT_COUNT; i++) {
-            const { cssColor } = getSeamlessPatternColor(c, colorTime, i);
-            const target = getDotTarget(entry.key, i, entry.phase, baseSize);
-            applyDotStyle(entry.dots[i], target, cssColor);
+          const count = Math.min(DEMO_POOL_SIZE, Math.max(1, p.dotCount || DEFAULT_DOT_COUNT));
+          for (let i = 0; i < entry.dots.length; i++) {
+            if (i >= count) { entry.dots[i].style.opacity = "0"; continue; }
+            const { cssColor } = getPatternColor(p, cIdx, colorPhase, i);
+            const raw = getDotTarget(p, i, phase, baseSize);
+            const w = Math.max(2, raw.w);
+            const h = Math.max(2, raw.h);
+            applyDotStyle(entry.dots[i], { ...raw, w, h, r: clampRadiusPx(raw.r, w, h), opacity: clamp01(raw.opacity ?? 1) }, cssColor);
+          }
+        });
+
+        // 2. 選択中サイクル・デモ（cur/next 双方の位相を並行進行し、ドット数差も中心へ滑らかに収束）
+        const selected = getSelectedOrderedPatterns();
+        const badge = document.getElementById("demoBadge");
+        const blendBadge = document.getElementById("demoBlendBadge");
+        const statusText = document.getElementById("demoStatusText");
+        const progressText = document.getElementById("demoProgressText");
+        const progressBar = document.getElementById("demoProgressBar");
+
+        if (selected.length === 0) {
+          demoDots.forEach((d) => { d.style.opacity = "0"; });
+          badge.textContent = "選択なし";
+          blendBadge.textContent = "待機中";
+          progressText.textContent = "0 / 0";
+          progressBar.style.width = "0%";
+        } else {
+          if (demoIndex >= selected.length) demoIndex = 0;
+          const nextIndex = (demoIndex + 1) % selected.length;
+          const cur = selected[demoIndex];
+          const next = selected[nextIndex];
+          const dur = Math.max(0.4, state.stepDuration);
+          const bd = Math.min(state.blendDuration, dur * 0.65);
+          const bs = Math.max(0, dur - bd);
+
+          let curPhase = getPatternPhase(cur.key, demoIndex);
+          let nextPhase = getPatternPhase(next.key, nextIndex);
+
+          if (state.demoPlaying) {
+            curPhase += dt * getEffectiveSpeed(cur);
+            nextPhase += dt * getEffectiveSpeed(next);
+            patternPhases.set(cur.key, curPhase);
+            patternPhases.set(next.key, nextPhase);
+
+            demoElapsed += dt;
+            if (demoElapsed >= dur) {
+              demoIndex = nextIndex;
+              demoElapsed = 0;
+              renderCycleQueue();
+            }
+          }
+
+          const activeCur = selected[demoIndex] || cur;
+          const activeNext = selected[(demoIndex + 1) % selected.length] || activeCur;
+          const activeCurPhase = getPatternPhase(activeCur.key, demoIndex);
+          const activeNextPhase = getPatternPhase(activeNext.key, (demoIndex + 1) % selected.length);
+
+          const blend = demoElapsed > bs && selected.length > 1
+            ? easeInOutCubic((demoElapsed - bs) / Math.max(0.01, bd))
+            : 0;
+
+          const sizeA = getEffectiveSize(activeCur) * 1.45;
+          const sizeB = getEffectiveSize(activeNext) * 1.45;
+          const countA = Math.min(DEMO_POOL_SIZE, Math.max(1, activeCur.dotCount || DEFAULT_DOT_COUNT));
+          const countB = Math.min(DEMO_POOL_SIZE, Math.max(1, activeNext.dotCount || DEFAULT_DOT_COUNT));
+          const activeCount = Math.max(countA, countB);
+
+          badge.textContent = `${demoIndex + 1}. ${activeCur.name}`;
+          blendBadge.textContent = blend > 0 ? `ブレンド ${Math.round(blend * 100)}% → ${activeNext.name}` : (activeCur.colorMode === "rainbow" ? "レインボー" : "OKLab");
+          statusText.textContent = state.demoPlaying ? "選択中サイクル再生中" : "一時停止中";
+          progressText.textContent = `${demoIndex + 1} / ${selected.length}`;
+          progressBar.style.width = `${Math.min(100, (demoElapsed / dur) * 100)}%`;
+
+          for (let i = 0; i < demoDots.length; i++) {
+            if (i >= activeCount) { demoDots[i].style.opacity = "0"; continue; }
+            const anchorA = { x: 0, y: 0, w: sizeA * 0.25, h: sizeA * 0.25, r: sizeA * 0.125, opacity: 0 };
+            const anchorB = { x: 0, y: 0, w: sizeB * 0.25, h: sizeB * 0.25, r: sizeB * 0.125, opacity: 0 };
+            const A = i < countA ? getDotTarget(activeCur, i, activeCurPhase, sizeA) : anchorA;
+            const B = i < countB ? getDotTarget(activeNext, i, activeNextPhase, sizeB) : anchorB;
+
+            const w = Math.max(2, lerp(A.w, B.w, blend));
+            const h = Math.max(2, lerp(A.h, B.h, blend));
+            const r = clampRadiusPx(lerp(A.r, B.r, blend), w, h);
+            const opacity = clamp01(lerp(A.opacity ?? 1, B.opacity ?? 1, blend));
+
+            const colA = getPatternColor(activeCur, demoIndex, colorPhase, i);
+            const colB = getPatternColor(activeNext, (demoIndex + 1) % selected.length, colorPhase, i);
+            const cssColor = state.seamlessColor && blend > 0
+              ? blendOklabHex(parseCssColorToHex(colA.cssColor), parseCssColorToHex(colB.cssColor), blend)
+              : colA.cssColor;
+
+            applyDotStyle(demoDots[i], {
+              x: lerp(A.x, B.x, blend),
+              y: lerp(A.y, B.y, blend),
+              w,
+              h,
+              r,
+              opacity
+            }, cssColor);
           }
         }
 
+        // 3. インスペクタモーダル
         if (state.modalKey) {
-          const mIdx = PATTERNS.findIndex((p) => p.key === state.modalKey);
+          const mIdx = state.patterns.findIndex((p) => p.key === state.modalKey);
           if (mIdx >= 0) {
-            const mp = PATTERNS[mIdx];
-            const me = dotRegistry[mIdx];
-            const { nextHex, blend, isRainbow } = getSeamlessPatternColor(mIdx, colorTime, 0);
-            const blendInfoEl = document.getElementById("modalBlendInfo");
-            if (blendInfoEl) {
-              if (isRainbow) blendInfoEl.textContent = `レインボー変色 → ${nextHex}`;
-              else if (state.seamlessColor) blendInfoEl.textContent = `OKLab遷移 → ${nextHex} (${Math.round(blend * 100)}%)`;
-              else blendInfoEl.textContent = `固定色 ${mp.color}`;
+            const mp = state.patterns[mIdx];
+            const mPhase = getPatternPhase(mp.key, mIdx);
+            const mSize = getEffectiveSize(mp) * 1.55;
+            const count = Math.min(DEMO_POOL_SIZE, Math.max(1, mp.dotCount || DEFAULT_DOT_COUNT));
+            for (let i = 0; i < modalDots.length; i++) {
+              if (i >= count) { modalDots[i].style.opacity = "0"; continue; }
+              const { cssColor } = getPatternColor(mp, mIdx, colorPhase, i);
+              const raw = getDotTarget(mp, i, mPhase, mSize);
+              const w = Math.max(2, raw.w);
+              const h = Math.max(2, raw.h);
+              applyDotStyle(modalDots[i], { ...raw, w, h, r: clampRadiusPx(raw.r, w, h), opacity: clamp01(raw.opacity ?? 1) }, cssColor);
             }
-            const modalSize = getEffectiveSize(mp) * 1.55;
-            for (let i = 0; i < DOT_COUNT; i++) {
-              const { cssColor } = getSeamlessPatternColor(mIdx, colorTime, i);
-              const target = getDotTarget(mp.key, i, me ? me.phase : colorTime, modalSize);
-              applyDotStyle(modalDots[i], target, cssColor);
-            }
+          }
+        }
+
+        // 4. カスタムビルダープレビュー
+        if (!builderModal.classList.contains("hidden")) {
+          const draft = getBuilderDraft();
+          if (state.demoPlaying) builderPhase += dt * state.speed;
+          const count = Math.min(DEMO_POOL_SIZE, Math.max(1, draft.dotCount || DEFAULT_DOT_COUNT));
+          for (let i = 0; i < builderDots.length; i++) {
+            if (i >= count) { builderDots[i].style.opacity = "0"; continue; }
+            const { cssColor } = getPatternColor(draft, 0, colorPhase, i);
+            const raw = getDotTarget(draft, i, builderPhase, state.size * 1.5);
+            const w = Math.max(2, raw.w);
+            const h = Math.max(2, raw.h);
+            applyDotStyle(builderDots[i], { ...raw, w, h, r: clampRadiusPx(raw.r, w, h), opacity: clamp01(raw.opacity ?? 1) }, cssColor);
           }
         }
       } catch (err) {
-        showError(err && err.message ? err.message : String(err));
+        const banner = document.getElementById("errorBanner");
+        document.getElementById("errorMessage").textContent = `描画エラー: ${err?.message || err}`;
+        banner.classList.remove("hidden");
       }
       requestAnimationFrame(animate);
     }
 
+    document.getElementById("dismissErrorBtn").addEventListener("click", () => {
+      document.getElementById("errorBanner").classList.add("hidden");
+    });
+
+    loadFromStorage();
+    syncGlobalInputs();
     renderCards();
+    renderCycleQueue();
+    updateExportCode();
     requestAnimationFrame(animate);
   </script>
 </body>
